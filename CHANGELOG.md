@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- „Drinnen“ heißt jetzt „Basisstation“, weil der Fühler im Gateway steckt und überall stehen kann
+
+"Indoors" is now called "Base station", because the sensor sits in the gateway and can be placed anywhere.
+
 ## 0.1.1
 
 - Windrose mit feineren Stufen für windgeschützte Standorte

@@ -54,10 +54,10 @@ Falls HACS die Ressource nicht selbst einträgt, füge sie unter **Einstellungen
 
 ## Funktionen
 
-- **Übersicht:** Temperatur, gefühlte Temperatur, Höchst- und Tiefstwert, Windkompass, Regen, Luftdruck mit Tendenz, Feuchte, Sonne und UV, Blitze und Innenraum, jeweils mit 24-Stunden-Verlauf. Antippen öffnet die Entität.
+- **Übersicht:** Temperatur, gefühlte Temperatur, Höchst- und Tiefstwert, Windkompass, Regen, Luftdruck mit Tendenz, Feuchte, Sonne und UV, Blitze und Basisstation, jeweils mit 24-Stunden-Verlauf. Antippen öffnet die Entität.
 - **Mehrere Stationen:** Jede Station bekommt eine Kachel, Antippen zeigt alle Werte. In der Analyse stehen die Stationen im direkten Vergleich.
 - **Das fällt auf:** Wassermelder, Blitze in der Nähe, Sturmböen, Starkregen, Glätte, Frost, Hitze, UV, fallender Luftdruck, CO₂, Feinstaub, trockener Boden, schwache Batterie, Station ohne neue Daten. Das Dringendste steht oben.
-- **Lüften:** Vergleicht das Wasser in der Luft drinnen und draußen und sagt, ob Lüften trocknet.
+- **Lüften:** Vergleicht das Wasser in der Luft an der Basisstation und draußen und sagt, ob Lüften trocknet. Erst ab 12 °C an der Basisstation.
 - **Weitere Sensoren:** Temperatur- und Feuchtekanäle, Bodenfeuchte, Temperaturfühler, Blattnässe, Feinstaub, CO₂, Wassermelder, Pegel und alle Batterien.
 - **Analyse:** Kennzahlen, Verlaufskurven und Windrose für 24 Stunden, 7 oder 30 Tage. Dazu Monatsvergleich, Rekorde und besondere Tage der letzten 12 Monate.
 - Hell und dunkel, visueller Editor
@@ -87,13 +87,14 @@ type: custom:ecowitt-station-card
 | Wind | Geschwindigkeit, Böe, stärkste Böe des Tages, Richtung |
 | Regen | Intensität, Stunde, 24 Stunden, Tag, Woche, Monat, Jahr |
 | Sonne und Blitze | Sonnenstrahlung, UV-Index, Anzahl, Zeit und Entfernung der Blitze |
-| Innenraum | Temperatur, Feuchte, CO₂ |
+| Basisstation | Temperatur, Feuchte, CO₂ |
 | Zusatzsensoren | Kanäle 1 bis 8, Bodenfeuchte, Leitfähigkeit, Bodentemperatur, Blattnässe, PM2,5, PM10, CO₂, Wassermelder, Pegel |
 | Geräte | Alle Batterien |
 
 ## Gut zu wissen
 
-- **Sensoren benennen:** Benenne die Entität in Home Assistant um, zum Beispiel „Temperature 1“ in „Gewächshaus“. Die Karte übernimmt den Namen. Ohne eigenen Namen nutzt sie den Bereich. Die Kachel „Drinnen“ heißt wie die Innentemperatur, wenn du diese umbenennst.
+- **Sensoren benennen:** Benenne die Entität in Home Assistant um, zum Beispiel „Temperature 1“ in „Gewächshaus“. Die Karte übernimmt den Namen. Ohne eigenen Namen nutzt sie den Bereich.
+- **Basisstation** ist der Fühler im Gateway oder in der Konsole. Ecowitt nennt ihn „Indoor“, er misst aber dort, wo das Gerät steht. Benennst du die Entität „Indoor Temperature“ um, zum Beispiel in „Gartenhaus“, heißt die Kachel so.
 - **Sonnig oder bewölkt** ist geschätzt: Die Karte vergleicht die gemessene Sonnenstrahlung mit der eines wolkenlosen Himmels an deinem Standort. Schatten auf dem Sensor sieht aus wie Wolken.
 - **Glätte und Bodenfrost** sind Hinweise aus Temperatur, Taupunkt und Regen. Sie ersetzen keine amtliche Warnung.
 - **Lange Zeiträume** nutzen die Langzeitstatistik von Home Assistant. Sie beginnt erst, wenn die Integration eingerichtet ist.

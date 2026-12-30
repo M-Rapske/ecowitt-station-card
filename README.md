@@ -54,10 +54,10 @@ Copy `ecowitt-station-card.js` to `/config/www/` and add `/local/ecowitt-station
 
 ## Features
 
-- **Overview:** temperature, feels-like temperature, high and low, wind compass, rain, air pressure with trend, humidity, sun and UV, lightning and indoor values, each with a 24-hour history. Tap a value to open its entity.
+- **Overview:** temperature, feels-like temperature, high and low, wind compass, rain, air pressure with trend, humidity, sun and UV, lightning and base station, each with a 24-hour history. Tap a value to open its entity.
 - **Several stations:** every station gets a tile, tap it to see all values. The analysis compares the stations directly.
 - **Worth a look:** water leak, lightning nearby, gale-force gusts, heavy rain, slippery surfaces, frost, heat, UV, falling pressure, CO₂, fine dust, dry soil, low battery, station without new data. The most urgent comes first.
-- **Airing:** compares the water in the air indoors and outdoors and tells you whether airing dries the room.
+- **Airing:** compares the water in the air at the base station and outdoors and tells you whether airing dries the room. Only from 12 °C at the base station.
 - **More sensors:** temperature and humidity channels, soil moisture, temperature probes, leaf wetness, fine dust, CO₂, water leak, depth and all batteries.
 - **Analysis:** key figures, charts and a wind rose for 24 hours, 7 or 30 days. Plus monthly comparison, records and notable days of the last 12 months.
 - Light and dark, visual editor
@@ -87,13 +87,14 @@ type: custom:ecowitt-station-card
 | Wind | Speed, gust, strongest gust of the day, direction |
 | Rain | Rate, hour, 24 hours, day, week, month, year |
 | Sun and lightning | Solar radiation, UV index, number, time and distance of strikes |
-| Indoors | Temperature, humidity, CO₂ |
+| Base station | Temperature, humidity, CO₂ |
 | Extra sensors | Channels 1 to 8, soil moisture, conductivity, soil temperature, leaf wetness, PM2.5, PM10, CO₂, water leak, depth |
 | Devices | All batteries |
 
 ## Good to know
 
-- **Name your sensors:** rename the entity in Home Assistant, for example "Temperature 1" to "Greenhouse". The card uses that name. Without a name of its own it uses the area. The "Indoors" tile takes the name of the indoor temperature if you rename it.
+- **Name your sensors:** rename the entity in Home Assistant, for example "Temperature 1" to "Greenhouse". The card uses that name. Without a name of its own it uses the area.
+- **Base station** is the sensor inside the gateway or console. Ecowitt calls it "Indoor", but it measures wherever the device is placed. If you rename the entity "Indoor Temperature", for example to "Garden shed", the tile uses that name.
 - **Sunny or cloudy** is an estimate: the card compares the measured solar radiation with a cloudless sky at your location. Shade on the sensor looks like clouds.
 - **Slippery surfaces and ground frost** are hints based on temperature, dew point and rain. They do not replace official warnings.
 - **Long periods** use the long-term statistics of Home Assistant. They only start once the integration is set up.

@@ -1,5 +1,5 @@
 /*! Ecowitt Station Card | MIT | for https://www.home-assistant.io/integrations/ecowitt */
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const CARD_TYPE = "ecowitt-station-card";
 const DOMAIN = "ecowitt";
 const HOUR = 3600e3, MIN = 60e3, DAY = 24 * HOUR;
@@ -23,6 +23,7 @@ const ICON = {
   bolt: "M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66s.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21",
   gauge: "m20.38 8.57-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83",
   home: "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
+  base: "M7.76 16.24C6.67 15.16 6 13.66 6 12s.67-3.16 1.76-4.24l1.42 1.42C8.45 9.9 8 10.9 8 12s.45 2.1 1.17 2.83zm8.48 0C17.33 15.16 18 13.66 18 12s-.67-3.16-1.76-4.24l-1.42 1.42C15.55 9.9 16 10.9 16 12s-.45 2.1-1.17 2.83zM12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42C20.88 17.26 22 14.76 22 12s-1.12-5.26-2.93-7.07l-1.42 1.42A7.94 7.94 0 0 1 20 12M6.35 6.35 4.93 4.93C3.12 6.74 2 9.24 2 12s1.12 5.26 2.93 7.07l1.42-1.42C4.9 16.21 4 14.21 4 12s.9-4.21 2.35-5.65",
   snow: "M22 11h-4.17l3.24-3.24-1.41-1.42L15 11h-2V9l4.66-4.66-1.42-1.41L13 6.17V2h-2v4.17L7.76 2.93 6.34 4.34 11 9v2H9L4.34 6.34 2.93 7.76 6.17 11H2v2h4.17l-3.24 3.24 1.41 1.42L9 13h2v2l-4.66 4.66 1.42 1.41L11 17.83V22h2v-4.17l3.24 3.24 1.42-1.41L13 15v-2h2l4.66 4.66 1.41-1.42L17.83 13H22z",
   soil: "M12 20H2v-2h5.75A8.03 8.03 0 0 0 2 12.26c.64-.16 1.31-.26 2-.26 4.42 0 8 3.58 8 8m10-7.74c-.64-.16-1.31-.26-2-.26-2.93 0-5.48 1.58-6.88 3.93a9.8 9.8 0 0 1 .87 4.07h8v-2h-5.75A8.06 8.06 0 0 1 22 12.26m-6.36-1.24a10.03 10.03 0 0 1 4.09-5C15.44 6.16 12 9.67 12 14v.02c.95-1.27 2.2-2.3 3.64-3m-4.22-2.17A8.53 8.53 0 0 0 6.7 4C8.14 5.86 9 8.18 9 10.71c0 .21-.03.41-.04.61.43.24.83.52 1.22.82a9.9 9.9 0 0 1 1.24-3.29",
   leaf: "M6.05 8.05a7 7 0 0 0-.02 9.88c1.47-3.4 4.09-6.24 7.36-7.93A15.95 15.95 0 0 0 8 19.32c2.6 1.23 5.8.78 7.95-1.37C19.43 14.47 20 4 20 4S9.53 4.57 6.05 8.05",
@@ -39,7 +40,7 @@ const TEXT = {
     last24: "Letzte 24 Stunden", wind: "Wind", gust: "Böe", gustMax: "Stärkste Böe", calm: "Windstill", rain: "Regen", rainNow: "Regnet mit", dry: "Gerade trocken",
     event: "Ereignis", hour1: "Letzte Stunde", weekR: "Woche", monthR: "Monat", yearR: "Jahr", pressure: "Luftdruck", in3h: "in 3 Stunden", humidity: "Feuchte",
     dew: "Taupunkt", sun: "Sonne", solar: "Sonnenstrahlung", energy: "Sonnenenergie", uv: "UV-Index", light: "Blitze", strikes: "heute", lastStrike: "Zuletzt",
-    inside: "Drinnen", airDry: "Lüften trocknet", airWet: "Lüften bringt Feuchte", airSame: "Lüften ändert kaum etwas an der Feuchte", more: "Weitere Sensoren",
+    inside: "Basisstation", airDry: "Lüften trocknet", airWet: "Lüften bringt Feuchte", airSame: "Lüften ändert kaum etwas an der Feuchte", more: "Weitere Sensoren",
     batteries: "Batterien", ok: "In Ordnung", lowB: "Schwach", mains: "Netzteil", channel: "Kanal", soil: "Bodenfeuchte", probe: "Temperaturfühler", leaf: "Blattnässe",
     pm: "Feinstaub", airq: "Luftqualität", avg24: "24-Stunden-Mittel", leak: "Wassermelder", leakOn: "Wasser erkannt", leakOff: "Trocken", depth: "Pegel",
     globe: "Hitzebelastung (WBGT)", range: "Zeitraum", d1: "24 Std.", d7: "7 Tage", d30: "30 Tage", key: "Auf einen Blick", history: "Verlauf",
@@ -75,7 +76,7 @@ const TEXT = {
       falling: ["Luftdruck fällt schnell", (a) => `${a} in 3 Stunden. Oft folgen Wind und Regen.`],
       co2: ["Verbrauchte Luft", (a) => `${a} CO₂. Jetzt lüften.`],
       dust: ["Viel Feinstaub", (n, a) => `${n}: ${a} PM2,5 im 24-Stunden-Mittel. Die WHO empfiehlt höchstens 15 µg/m³.`],
-      airing: ["Lüften lohnt sich", (h, d) => `Drinnen ${h}. Die Luft draußen enthält ${d} weniger Wasser.`],
+      airing: ["Lüften lohnt sich", (h, d) => `${h} an der Basisstation. Die Luft draußen enthält ${d} weniger Wasser.`],
       soil: ["Boden trocken", (n, a) => `${n}: ${a}`],
       battery: ["Batterie schwach", (a) => a],
     },
@@ -88,7 +89,7 @@ const TEXT = {
     outside: "Outdoor temperature", temperature: "Temperature", feels: "Feels like", high: "High", low: "Low", today: "Today", last24: "Last 24 hours", wind: "Wind",
     gust: "Gust", gustMax: "Strongest gust", calm: "Calm", rain: "Rain", rainNow: "Raining at", dry: "Dry right now", event: "Event", hour1: "Last hour", weekR: "Week",
     monthR: "Month", yearR: "Year", pressure: "Air pressure", in3h: "in 3 hours", humidity: "Humidity", dew: "Dew point", sun: "Sun", solar: "Solar radiation",
-    energy: "Solar energy", uv: "UV index", light: "Lightning", strikes: "today", lastStrike: "Last", inside: "Indoors", airDry: "Airing dries",
+    energy: "Solar energy", uv: "UV index", light: "Lightning", strikes: "today", lastStrike: "Last", inside: "Base station", airDry: "Airing dries",
     airWet: "Airing adds moisture", airSame: "Airing hardly changes the moisture", more: "More sensors", batteries: "Batteries", ok: "OK", lowB: "Low",
     mains: "Mains power", channel: "Channel", soil: "Soil moisture", probe: "Temperature probe", leaf: "Leaf wetness", pm: "Fine dust", airq: "Air quality",
     avg24: "24-hour average", leak: "Water leak", leakOn: "Water detected", leakOff: "Dry", depth: "Depth", globe: "Heat stress (WBGT)", range: "Period", d1: "24 h",
@@ -123,7 +124,7 @@ const TEXT = {
       falling: ["Air pressure falling fast", (a) => `${a} in 3 hours. Wind and rain often follow.`],
       co2: ["Stale air", (a) => `${a} CO₂. Air the room now.`],
       dust: ["High fine dust", (n, a) => `${n}: ${a} PM2.5 as a 24-hour average. The WHO recommends no more than 15 µg/m³.`],
-      airing: ["Good time to air", (h, d) => `${h} indoors. The air outside holds ${d} less water.`],
+      airing: ["Good time to air", (h, d) => `${h} at the base station. The air outside holds ${d} less water.`],
       soil: ["Soil is dry", (n, a) => `${n}: ${a}`],
       battery: ["Battery low", (a) => a],
     },
@@ -137,7 +138,7 @@ const TEXT = {
     allFine: "Op dit moment valt niets op", outside: "Buitentemperatuur", temperature: "Temperatuur", feels: "Gevoel", high: "Hoogste", low: "Laagste", today: "Vandaag",
     last24: "Laatste 24 uur", wind: "Wind", gust: "Windstoot", gustMax: "Sterkste windstoot", calm: "Windstil", rain: "Regen", rainNow: "Regent met", dry: "Nu droog",
     event: "Bui", hour1: "Laatste uur", weekR: "Week", monthR: "Maand", yearR: "Jaar", pressure: "Luchtdruk", in3h: "in 3 uur", humidity: "Vochtigheid", dew: "Dauwpunt",
-    sun: "Zon", solar: "Zonnestraling", energy: "Zonne-energie", uv: "Uv-index", light: "Bliksem", strikes: "vandaag", lastStrike: "Laatste", inside: "Binnen",
+    sun: "Zon", solar: "Zonnestraling", energy: "Zonne-energie", uv: "Uv-index", light: "Bliksem", strikes: "vandaag", lastStrike: "Laatste", inside: "Basisstation",
     airDry: "Luchten droogt", airWet: "Luchten brengt vocht", airSame: "Luchten verandert het vocht nauwelijks", more: "Meer sensoren", batteries: "Batterijen",
     ok: "In orde", lowB: "Zwak", mains: "Netvoeding", channel: "Kanaal", soil: "Bodemvocht", probe: "Temperatuursonde", leaf: "Bladnatheid", pm: "Fijnstof",
     airq: "Luchtkwaliteit", avg24: "24-uursgemiddelde", leak: "Waterlek", leakOn: "Water gedetecteerd", leakOff: "Droog", depth: "Diepte", globe: "Hittestress (WBGT)",
@@ -173,7 +174,7 @@ const TEXT = {
       falling: ["Luchtdruk daalt snel", (a) => `${a} in 3 uur. Vaak volgen wind en regen.`],
       co2: ["Bedompte lucht", (a) => `${a} CO₂. Nu luchten.`],
       dust: ["Veel fijnstof", (n, a) => `${n}: ${a} PM2,5 gemiddeld over 24 uur. De WHO adviseert maximaal 15 µg/m³.`],
-      airing: ["Luchten loont", (h, d) => `Binnen ${h}. De buitenlucht bevat ${d} minder water.`],
+      airing: ["Luchten loont", (h, d) => `${h} bij het basisstation. De buitenlucht bevat ${d} minder water.`],
       soil: ["Bodem droog", (n, a) => `${n}: ${a}`],
       battery: ["Batterij zwak", (a) => a],
     },
@@ -188,7 +189,7 @@ const TEXT = {
     today: "Aujourd’hui", last24: "Dernières 24 heures", wind: "Vent", gust: "Rafale", gustMax: "Plus forte rafale", calm: "Calme", rain: "Pluie", rainNow: "Il pleut à",
     dry: "Sec pour l’instant", event: "Épisode", hour1: "Dernière heure", weekR: "Semaine", monthR: "Mois", yearR: "Année", pressure: "Pression", in3h: "en 3 heures",
     humidity: "Humidité", dew: "Point de rosée", sun: "Soleil", solar: "Rayonnement solaire", energy: "Énergie solaire", uv: "Indice UV", light: "Foudre",
-    strikes: "aujourd’hui", lastStrike: "Dernier", inside: "Intérieur", airDry: "Aérer assèche", airWet: "Aérer humidifie", airSame: "Aérer change peu l’humidité",
+    strikes: "aujourd’hui", lastStrike: "Dernier", inside: "Station de base", airDry: "Aérer assèche", airWet: "Aérer humidifie", airSame: "Aérer change peu l’humidité",
     more: "Autres capteurs", batteries: "Piles", ok: "OK", lowB: "Faible", mains: "Secteur", channel: "Canal", soil: "Humidité du sol", probe: "Sonde de température",
     leaf: "Humidité foliaire", pm: "Particules fines", airq: "Qualité de l’air", avg24: "Moyenne sur 24 h", leak: "Détecteur de fuite", leakOn: "Eau détectée",
     leakOff: "Sec", depth: "Niveau", globe: "Stress thermique (WBGT)", range: "Période", d1: "24 h", d7: "7 jours", d30: "30 jours", key: "En un coup d’œil",
@@ -224,7 +225,7 @@ const TEXT = {
       falling: ["Pression en forte baisse", (a) => `${a} en 3 heures. Vent et pluie suivent souvent.`],
       co2: ["Air vicié", (a) => `${a} de CO₂. Aère maintenant.`],
       dust: ["Beaucoup de particules fines", (n, a) => `${n} : ${a} de PM2,5 en moyenne sur 24 h. L’OMS recommande 15 µg/m³ au plus.`],
-      airing: ["Bon moment pour aérer", (h, d) => `${h} à l’intérieur. L’air extérieur contient ${d} d’eau en moins.`],
+      airing: ["Bon moment pour aérer", (h, d) => `${h} à la station de base. L’air extérieur contient ${d} d’eau en moins.`],
       soil: ["Sol sec", (n, a) => `${n} : ${a}`],
       battery: ["Pile faible", (a) => a],
     },
@@ -239,7 +240,7 @@ const TEXT = {
     today: "Oggi", last24: "Ultime 24 ore", wind: "Vento", gust: "Raffica", gustMax: "Raffica più forte", calm: "Calma", rain: "Pioggia", rainNow: "Piove a",
     dry: "Al momento asciutto", event: "Evento", hour1: "Ultima ora", weekR: "Settimana", monthR: "Mese", yearR: "Anno", pressure: "Pressione", in3h: "in 3 ore",
     humidity: "Umidità", dew: "Punto di rugiada", sun: "Sole", solar: "Radiazione solare", energy: "Energia solare", uv: "Indice UV", light: "Fulmini", strikes: "oggi",
-    lastStrike: "Ultimo", inside: "Interno", airDry: "Arieggiare asciuga", airWet: "Arieggiare porta umidità", airSame: "Arieggiare cambia poco l’umidità",
+    lastStrike: "Ultimo", inside: "Stazione base", airDry: "Arieggiare asciuga", airWet: "Arieggiare porta umidità", airSame: "Arieggiare cambia poco l’umidità",
     more: "Altri sensori", batteries: "Batterie", ok: "OK", lowB: "Scarica", mains: "Rete elettrica", channel: "Canale", soil: "Umidità del suolo",
     probe: "Sonda di temperatura", leaf: "Bagnatura fogliare", pm: "Polveri sottili", airq: "Qualità dell’aria", avg24: "Media 24 ore", leak: "Perdita d’acqua",
     leakOn: "Acqua rilevata", leakOff: "Asciutto", depth: "Livello", globe: "Stress termico (WBGT)", range: "Periodo", d1: "24 h", d7: "7 giorni", d30: "30 giorni",
@@ -275,7 +276,7 @@ const TEXT = {
       falling: ["Pressione in rapido calo", (a) => `${a} in 3 ore. Spesso seguono vento e pioggia.`],
       co2: ["Aria viziata", (a) => `${a} di CO₂. Arieggia ora.`],
       dust: ["Molte polveri sottili", (n, a) => `${n}: ${a} di PM2,5 in media su 24 ore. L’OMS consiglia al massimo 15 µg/m³.`],
-      airing: ["Conviene arieggiare", (h, d) => `${h} in casa. L’aria esterna contiene ${d} di acqua in meno.`],
+      airing: ["Conviene arieggiare", (h, d) => `${h} alla stazione base. L’aria esterna contiene ${d} di acqua in meno.`],
       soil: ["Suolo asciutto", (n, a) => `${n}: ${a}`],
       battery: ["Batteria scarica", (a) => a],
     },
@@ -290,7 +291,7 @@ const TEXT = {
     last24: "Últimas 24 horas", wind: "Viento", gust: "Racha", gustMax: "Racha más fuerte", calm: "Calma", rain: "Lluvia", rainNow: "Llueve a", dry: "Ahora sin lluvia",
     event: "Episodio", hour1: "Última hora", weekR: "Semana", monthR: "Mes", yearR: "Año", pressure: "Presión", in3h: "en 3 horas", humidity: "Humedad",
     dew: "Punto de rocío", sun: "Sol", solar: "Radiación solar", energy: "Energía solar", uv: "Índice UV", light: "Rayos", strikes: "hoy", lastStrike: "Último",
-    inside: "Interior", airDry: "Ventilar seca", airWet: "Ventilar humedece", airSame: "Ventilar apenas cambia la humedad", more: "Más sensores", batteries: "Pilas",
+    inside: "Estación base", airDry: "Ventilar seca", airWet: "Ventilar humedece", airSame: "Ventilar apenas cambia la humedad", more: "Más sensores", batteries: "Pilas",
     ok: "Correcta", lowB: "Baja", mains: "Corriente", channel: "Canal", soil: "Humedad del suelo", probe: "Sonda de temperatura", leaf: "Humedad foliar",
     pm: "Partículas finas", airq: "Calidad del aire", avg24: "Media de 24 h", leak: "Fuga de agua", leakOn: "Agua detectada", leakOff: "Seco", depth: "Nivel",
     globe: "Estrés térmico (WBGT)", range: "Periodo", d1: "24 h", d7: "7 días", d30: "30 días", key: "De un vistazo", history: "Historial",
@@ -325,7 +326,7 @@ const TEXT = {
       falling: ["La presión baja rápido", (a) => `${a} en 3 horas. Suelen seguir viento y lluvia.`],
       co2: ["Aire cargado", (a) => `${a} de CO₂. Ventila ahora.`],
       dust: ["Muchas partículas finas", (n, a) => `${n}: ${a} de PM2,5 de media en 24 h. La OMS recomienda 15 µg/m³ como máximo.`],
-      airing: ["Conviene ventilar", (h, d) => `${h} dentro. El aire exterior contiene ${d} menos de agua.`],
+      airing: ["Conviene ventilar", (h, d) => `${h} en la estación base. El aire exterior contiene ${d} menos de agua.`],
       soil: ["Suelo seco", (n, a) => `${n}: ${a}`],
       battery: ["Pila baja", (a) => a],
     },
@@ -339,7 +340,7 @@ const TEXT = {
     wind: "Wiatr", gust: "Poryw", gustMax: "Najsilniejszy poryw", calm: "Cisza", rain: "Deszcz", rainNow: "Pada z natężeniem", dry: "Teraz sucho", event: "Opad",
     hour1: "Ostatnia godzina", weekR: "Tydzień", monthR: "Miesiąc", yearR: "Rok", pressure: "Ciśnienie", in3h: "w 3 godziny", humidity: "Wilgotność", dew: "Punkt rosy",
     sun: "Słońce", solar: "Promieniowanie słoneczne", energy: "Energia słoneczna", uv: "Indeks UV", light: "Wyładowania", strikes: "dzisiaj", lastStrike: "Ostatnio",
-    inside: "Wewnątrz", airDry: "Wietrzenie osusza", airWet: "Wietrzenie nawilża", airSame: "Wietrzenie prawie nie zmienia wilgoci", more: "Inne czujniki",
+    inside: "Stacja bazowa", airDry: "Wietrzenie osusza", airWet: "Wietrzenie nawilża", airSame: "Wietrzenie prawie nie zmienia wilgoci", more: "Inne czujniki",
     batteries: "Baterie", ok: "OK", lowB: "Słaba", mains: "Zasilacz", channel: "Kanał", soil: "Wilgotność gleby", probe: "Sonda temperatury", leaf: "Zwilżenie liści",
     pm: "Pył zawieszony", airq: "Jakość powietrza", avg24: "Średnia 24 h", leak: "Czujnik zalania", leakOn: "Wykryto wodę", leakOff: "Sucho", depth: "Poziom",
     globe: "Stres cieplny (WBGT)", range: "Okres", d1: "24 h", d7: "7 dni", d30: "30 dni", key: "W skrócie", history: "Przebieg", histLoad: "Wczytywanie przebiegu …",
@@ -374,7 +375,7 @@ const TEXT = {
       falling: ["Ciśnienie szybko spada", (a) => `${a} w 3 godziny. Często potem wieje i pada.`],
       co2: ["Zużyte powietrze", (a) => `${a} CO₂. Przewietrz teraz.`],
       dust: ["Dużo pyłu", (n, a) => `${n}: ${a} PM2,5 średnio w 24 h. WHO zaleca najwyżej 15 µg/m³.`],
-      airing: ["Warto przewietrzyć", (h, d) => `Wewnątrz ${h}. Powietrze na zewnątrz ma o ${d} mniej wody.`],
+      airing: ["Warto przewietrzyć", (h, d) => `${h} przy stacji bazowej. Powietrze na zewnątrz ma o ${d} mniej wody.`],
       soil: ["Sucha gleba", (n, a) => `${n}: ${a}`],
       battery: ["Słaba bateria", (a) => a],
     },
@@ -835,7 +836,7 @@ class EcowittStationCard extends Base {
     if (st.e.hum) tile(st.e.hum, "drop", t.humidity, v.hum == null ? "–" : this._n(v.hum), "%", [v.dew == null ? "" : `${t.dew} ${this._f(st, "temp", v.dew)}`], p ? this._spark(p.hum, p, "l-hum", 2, 30) : "");
     if (st.e.solar || st.e.uv) tile(st.e.solar || st.e.uv, "sun", t.sun, st.e.solar ? (v.solar == null ? "–" : this._n(v.solar)) : v.uv == null ? "–" : this._n(v.uv), st.e.solar ? "W/m²" : "UV", [v.uv == null ? "" : `${t.uv} ${this._n(v.uv)}, ${this._uvText(v.uv)}`, v.wbgt == null ? "" : `${t.globe} ${this._f(st, "temp", v.wbgt)}`], p ? this._spark(p.solar, p, "l-sun", 0, 100, true) : "");
     if (st.e.tin || st.e.hin) { const d = v.tin >= 12 && v.wIn != null && v.wOut != null ? v.wOut - v.wIn : null;
-      tile(st.e.tin || st.e.hin, "home", esc(st.names.tin || t.inside), this._bare(st, "temp", v.tin), this._unit(st, "temp"), [[v.hin == null ? "" : `${t.humidity} ${this._pct(v.hin)}`, v.co2in == null ? "" : `CO₂ ${this._n(v.co2in)} ppm`].filter(Boolean).join(" · "), d == null ? "" : Math.abs(d) < 0.5 ? t.airSame : `${d < 0 ? t.airDry : t.airWet}: ${d < 0 ? "−" : "+"}${this._n(Math.abs(d), 1)} g/m³`], p ? this._spark(p.tin, p, "l-temp", 0.3, 3) : ""); }
+      tile(st.e.tin || st.e.hin, "base", esc(st.names.tin || t.inside), this._bare(st, "temp", v.tin), this._unit(st, "temp"), [[v.hin == null ? "" : `${t.humidity} ${this._pct(v.hin)}`, v.co2in == null ? "" : `CO₂ ${this._n(v.co2in)} ppm`].filter(Boolean).join(" · "), d == null ? "" : Math.abs(d) < 0.5 ? t.airSame : `${d < 0 ? t.airDry : t.airWet}: ${d < 0 ? "−" : "+"}${this._n(Math.abs(d), 1)} g/m³`], p ? this._spark(p.tin, p, "l-temp", 0.3, 3) : ""); }
     if (st.e.boltNum || st.e.boltTime) tile(st.e.boltNum || st.e.boltTime, "bolt", t.light, v.boltNum == null ? "–" : this._n(v.boltNum), t.strikes, [v.boltAt == null ? "" : `${t.lastStrike}: ${this._key(v.boltAt) === this._key(Date.now()) ? this._time(v.boltAt) : this._day(v.boltAt)}${v.boltDist == null ? "" : `, ${this._f(st, "dist", v.boltDist)}`}`]);
     if (tiles.length) parts.push(["tiles", `<section><h3>${t.last24}</h3><div class="tiles">${tiles.join("")}</div></section>`]);
     parts.push(["more", this._more(st)]);
