@@ -1,0 +1,7 @@
+{
+  "name": "Ecowitt Station Card",
+  "content_in_root": true,
+  "filename": "ecowitt-station-card.js",
+  "render_readme": true,
+  "homeassistant": "2024.8.0"
+}

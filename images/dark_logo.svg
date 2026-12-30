@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256">
+<g>
+  <defs><radialGradient id="hub" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#7BD6FF"/><stop offset="1" stop-color="#0288D1"/></radialGradient></defs>
+  <circle cx="58" cy="78" r="54" fill="#FFB871" opacity=".2"/><circle cx="198" cy="78" r="54" fill="#7BD6FF" opacity=".22"/><circle cx="128" cy="200" r="54" fill="#4BE5CA" opacity=".18"/>
+  <g stroke="#90A4AE" stroke-width="7" stroke-linecap="round"><path d="M128 128L58 78M128 128L198 78M128 128V200"/></g>
+  <g stroke="#FFFFFF" stroke-width="5"><circle cx="58" cy="78" r="33" fill="#FB8C00"/><circle cx="198" cy="78" r="33" fill="#1E88E5"/><circle cx="128" cy="204" r="33" fill="#26C6A8"/></g>
+  <path transform="translate(36.4 55.7) scale(1.8)" fill="#FFFFFF" d="m6.76 4.84-1.8-1.79-1.41 1.41 1.79 1.79zM4 10.5H1v2h3zm9-9.95h-2V3.5h2zm7.45 3.91-1.41-1.41-1.79 1.79 1.41 1.41zm-3.21 13.7 1.79 1.8 1.41-1.41-1.8-1.79zM20 10.5v2h3v-2zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6m-1 16.95h2V19.5h-2zm-7.45-3.91 1.41 1.41 1.79-1.8-1.41-1.41z"/>
+  <path transform="translate(174.6 56) scale(1.95)" fill="#FFFFFF" d="M12 20a6 6 0 0 1-6-6c0-4 6-10.75 6-10.75S18 10 18 14a6 6 0 0 1-6 6"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"><path d="M110 197H134a7 7 0 1 0-7-7M110 208H142a7 7 0 1 1-7 7"/></g>
+  <circle cx="128" cy="128" r="40" fill="url(#hub)" stroke="#FFFFFF" stroke-width="6"/>
+  <path transform="rotate(40 128 128) translate(98 96) scale(2.5)" fill="#FFFFFF" d="M12 2 4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
+</g>
+<text x="279" y="78" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="50" font-weight="600" fill="#FFFFFF">Ecowitt</text>
+<text x="276" y="160" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="#FFFFFF" letter-spacing="-1.5">Station <tspan fill="#7BD6FF">Card</tspan></text>
+<text x="280" y="209" textLength="575" lengthAdjust="spacingAndGlyphs" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="27" font-weight="600" fill="#FFFFFF" opacity=".7" letter-spacing="1">DASHBOARD-KARTE FÜR HOME ASSISTANT</text>
+</svg>
