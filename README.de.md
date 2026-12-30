@@ -32,9 +32,11 @@ Alle Bilder zeigen erfundene Beispieldaten.
 
 [![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M-Rapske&repository=ecowitt-station-card&category=plugin)
 
-1. Auf den Knopf oben klicken. Oder in **HACS → ⋮ → Benutzerdefinierte Repositories** die Adresse `https://github.com/M-Rapske/ecowitt-station-card` mit Typ **Dashboard** hinzufügen.
-2. Den Eintrag **Ecowitt Station Card** öffnen und **Herunterladen** wählen.
+1. **HACS** öffnen und nach **Ecowitt Station Card** suchen.
+2. Den Eintrag öffnen und **Herunterladen** wählen.
 3. Die Seite neu laden.
+
+Noch nicht in der Suche? Lade die HACS-Daten neu oder füge `https://github.com/M-Rapske/ecowitt-station-card` unter **HACS → ⋮ → Benutzerdefinierte Repositories** mit Typ **Dashboard** hinzu.
 
 Falls HACS die Ressource nicht selbst einträgt, füge sie unter **Einstellungen → Dashboards → ⋮ → Ressourcen** als **JavaScript-Modul** hinzu:
 

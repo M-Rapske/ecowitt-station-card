@@ -1,5 +1,5 @@
 /*! Ecowitt Station Card | MIT | for https://www.home-assistant.io/integrations/ecowitt */
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";
 const CARD_TYPE = "ecowitt-station-card";
 const DOMAIN = "ecowitt";
 const HOUR = 3600e3, MIN = 60e3, DAY = 24 * HOUR;
@@ -396,9 +396,9 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const gone = (s) => !s || s.state === "unavailable" || s.state === "unknown";
 
 /* All calculations use °C, km/h, mm, hPa and km. Values are shown in the unit Home Assistant uses for the sensor. */
-const UNIT = { "°C": [1, 0], "°F": [5 / 9, -160 / 9], K: [1, -273.15], "km/h": [1, 0], mph: [1.609344, 0], "m/s": [3.6, 0], kn: [1.852, 0], "ft/s": [1.09728, 0], "in/s": [0.09144, 0], "mm/s": [0.0036, 0],
+const UNIT = { __proto__: null, "°C": [1, 0], "°F": [5 / 9, -160 / 9], K: [1, -273.15], "km/h": [1, 0], mph: [1.609344, 0], "m/s": [3.6, 0], kn: [1.852, 0], "ft/s": [1.09728, 0], "in/s": [0.09144, 0], "mm/s": [0.0036, 0],
   mm: [1, 0], cm: [10, 0], in: [25.4, 0], "mm/h": [1, 0], "in/h": [25.4, 0], "mm/d": [1 / 24, 0], "in/d": [25.4 / 24, 0], hPa: [1, 0], mbar: [1, 0], Pa: [0.01, 0], kPa: [10, 0], bar: [1000, 0], cbar: [10, 0], mPa: [1e-5, 0], inHg: [33.86389, 0], inH2O: [2.49089, 0], mmHg: [1.333224, 0], psi: [68.94757, 0], MPa: [10000, 0], km: [1, 0], mi: [1.609344, 0], m: [0.001, 0] };
-const DIGITS = { "°C": 1, "°F": 1, "m/s": 1, mm: 1, in: 2, "mm/h": 1, "in/h": 2, inHg: 2, psi: 2, kPa: 1, mmHg: 0, hPa: 0, mbar: 0 };
+const DIGITS = { __proto__: null, "°C": 1, "°F": 1, "m/s": 1, mm: 1, in: 2, "mm/h": 1, "in/h": 2, inHg: 2, psi: 2, kPa: 1, mmHg: 0, hPa: 0, mbar: 0 };
 export const toBase = (v, unit) => { if (v == null) return null; if (unit === "Beaufort") return 3.01 * v ** 1.5; const u = UNIT[unit]; return u ? v * u[0] + u[1] : v; };
 export const fromBase = (v, unit) => { if (v == null) return null; if (unit === "Beaufort") return beaufort(v); const u = UNIT[unit]; return u ? (v - u[1]) / u[0] : v; };
 const FORCE = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118];
@@ -629,7 +629,7 @@ class EcowittStationCard extends Base {
   _pct(v) { return v == null ? "–" : `${this._n(v)} %`; }
   _unit(st, kind) {
     const roles = { temp: ["temp", "tin", "dew"], speed: ["wind", "gust"], rain: ["gDay", "pDay"], rate: ["gRate", "pRate"], press: ["press", "pabs"], dist: ["boltDist"] }[kind];
-    for (const r of roles) { const u = this._state(st.e[r])?.attributes.unit_of_measurement; if (u) return u; }
+    for (const r of roles) { const u = this._state(st.e[r])?.attributes.unit_of_measurement; if (u === "Beaufort" || UNIT[u]) return u; } // attributes end up in markup, so only known units pass
     return { temp: "°C", speed: "km/h", rain: "mm", rate: "mm/h", press: "hPa", dist: "km" }[kind];
   }
   _bare(st, kind, v) { const u = this._unit(st, kind); return v == null ? "–" : this._n(fromBase(v, u), DIGITS[u] ?? 0); }
@@ -958,7 +958,8 @@ class EcowittStationCard extends Base {
     const t = this.t, angle = this._state(st.e.dir)?.attributes.state_class === "measurement_angle", day = this._past(st, 1), single = this._range === 1 || !angle; let pairs = [];
     if (single) { if (day) for (let x = day.start; x < day.end; x += 5 * MIN) pairs.push([at(day.dir, x), at(day.wind, x)]); }
     else { const speed = new Map(p.wind.map((r) => [r.t, r.mean])); pairs = p.dir.map((r) => [r.mean, speed.get(r.t)]); }
-    const windy = pairs.filter(([d, v]) => d != null && v >= 12).length, bins = windy < pairs.length * 0.05 ? CALM_BINS : BINS, { dirs, calm, all } = windRose(pairs, bins); // finer steps for sheltered places if (!all) return "";
+    const windy = pairs.filter(([d, v]) => d != null && v >= 12).length, bins = windy < pairs.length * 0.05 ? CALM_BINS : BINS, { dirs, calm, all } = windRose(pairs, bins); // finer steps for sheltered places
+    if (!all) return "";
     const sums = dirs.map((d) => d.reduce((x, y) => x + y, 0)), top = Math.max(...sums) / all, ring = [0.05, 0.1, 0.2, 0.25, 0.5].find((x) => top / x <= 3) || 0.5, max = Math.max(ring, Math.ceil(top / ring - 1e-9) * ring), R = (x) => 14 + (x / max) * 112, pt = (deg, r) => { const a = ((deg - 90) * Math.PI) / 180; return `${(150 + Math.cos(a) * r).toFixed(1)} ${(150 + Math.sin(a) * r).toFixed(1)}`; };
     const rings = []; for (let x = ring; x <= max + 1e-9; x += ring) rings.push(x);
     const wedge = dirs.map((d, i) => { let from = 0; return d.map((c, k) => { if (!c) return ""; const r0 = R(from / all), r1 = R((from += c) / all), a = i * 22.5 - 8.5, z = i * 22.5 + 8.5; return `<path class="w${k}" d="M${pt(a, r0)}L${pt(a, r1)}A${r1.toFixed(1)} ${r1.toFixed(1)} 0 0 1 ${pt(z, r1)}L${pt(z, r0)}A${r0.toFixed(1)} ${r0.toFixed(1)} 0 0 0 ${pt(a, r0)}Z"/>`; }).join(""); }).join("");

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3
+
+- Sicherheit: Einheiten aus Entitätsattributen werden nur übernommen, wenn die Karte sie kennt
+- Ohne Winddaten erscheint keine leere Windrose mehr
+- Anleitung beginnt mit der Suche in HACS
+
+Security: units from entity attributes are only used if the card knows them. No empty wind rose without wind data. Installation guide starts with the HACS search.
+
 ## 0.1.2
 
 - „Drinnen“ heißt jetzt „Basisstation“, weil der Fühler im Gateway steckt und überall stehen kann
