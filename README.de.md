@@ -93,7 +93,7 @@ type: custom:ecowitt-station-card
 
 ## Gut zu wissen
 
-- **Sensoren benennen:** Benenne die Entität in Home Assistant um, zum Beispiel „Temperature 1“ in „Gewächshaus“. Die Karte übernimmt den Namen. Ohne eigenen Namen nutzt sie den Bereich.
+- **Sensoren benennen:** Benenne die Entität in Home Assistant um, zum Beispiel „Temperature 1“ in „Gewächshaus“. Die Karte übernimmt den Namen. Ohne eigenen Namen nutzt sie den Bereich. Die Kachel „Drinnen“ heißt wie die Innentemperatur, wenn du diese umbenennst.
 - **Sonnig oder bewölkt** ist geschätzt: Die Karte vergleicht die gemessene Sonnenstrahlung mit der eines wolkenlosen Himmels an deinem Standort. Schatten auf dem Sensor sieht aus wie Wolken.
 - **Glätte und Bodenfrost** sind Hinweise aus Temperatur, Taupunkt und Regen. Sie ersetzen keine amtliche Warnung.
 - **Lange Zeiträume** nutzen die Langzeitstatistik von Home Assistant. Sie beginnt erst, wenn die Integration eingerichtet ist.

@@ -93,7 +93,7 @@ type: custom:ecowitt-station-card
 
 ## Good to know
 
-- **Name your sensors:** rename the entity in Home Assistant, for example "Temperature 1" to "Greenhouse". The card uses that name. Without a name of its own it uses the area.
+- **Name your sensors:** rename the entity in Home Assistant, for example "Temperature 1" to "Greenhouse". The card uses that name. Without a name of its own it uses the area. The "Indoors" tile takes the name of the indoor temperature if you rename it.
 - **Sunny or cloudy** is an estimate: the card compares the measured solar radiation with a cloudless sky at your location. Shade on the sensor looks like clouds.
 - **Slippery surfaces and ground frost** are hints based on temperature, dew point and rain. They do not replace official warnings.
 - **Long periods** use the long-term statistics of Home Assistant. They only start once the integration is set up.

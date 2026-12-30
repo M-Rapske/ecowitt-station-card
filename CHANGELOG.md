@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1
+
+- Windrose mit feineren Stufen für windgeschützte Standorte
+- Regen der laufenden Stunde zählt auch bei 7 und 30 Tagen mit, der laufende Monat nutzt den Wert der Station
+- Innenraum übernimmt einen eigenen Entitätsnamen, zum Beispiel „Gartenhaus“. Lüftungstipps gibt es erst ab 12 °C
+- Volle Batterien zeigen kein Ausrufezeichen mehr
+- Bei 7 Tagen steht das Datum neben dem Wochentag
+
+Finer wind rose steps for sheltered places, rain of the current hour is included, indoor tile uses your own entity name, clearer battery icon and dates.
+
 ## 0.1.0
 
 Erste Version: Übersicht für eine oder mehrere Stationen, Hinweise, Zusatzsensoren und Batterien, Analyse mit Verlauf, Windrose, Monatsvergleich und Rekorden. Sieben Sprachen.

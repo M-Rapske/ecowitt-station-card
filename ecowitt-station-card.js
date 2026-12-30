@@ -1,5 +1,5 @@
 /*! Ecowitt Station Card | MIT | for https://www.home-assistant.io/integrations/ecowitt */
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const CARD_TYPE = "ecowitt-station-card";
 const DOMAIN = "ecowitt";
 const HOUR = 3600e3, MIN = 60e3, DAY = 24 * HOUR;
@@ -10,6 +10,7 @@ const ICON = {
   back: "M20 11H7.83l5.59-5.59L12 4l-8 8l8 8l1.41-1.41L7.83 13H20z",
   check: "M9 16.17L4.83 12l-1.42 1.41L9 19L21 7l-1.41-1.41z",
   chevron: "M8.59 16.58L13.17 12L8.59 7.41L10 6l6 6l-6 6z",
+  full: "M16.67 4H15V2H9v2H7.33A1.33 1.33 0 0 0 6 5.33v15.34C6 21.4 6.6 22 7.33 22h9.34A1.33 1.33 0 0 0 18 20.67V5.33C18 4.6 17.4 4 16.67 4",
   battery: "M13 14h-2V8h2m0 10h-2v-2h2m3.67-12H15V2H9v2H7.33A1.33 1.33 0 0 0 6 5.33v15.34C6 21.4 6.6 22 7.33 22h9.34A1.33 1.33 0 0 0 18 20.67V5.33C18 4.6 17.4 4 16.67 4",
   offline: "M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m0 2c1.85 0 3.55.63 4.9 1.69L5.69 16.9A8 8 0 0 1 12 4m0 16a7.9 7.9 0 0 1-4.9-1.69L18.31 7.1A8 8 0 0 1 12 20",
   thermo: "M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0m-3-9a1 1 0 0 1 1 1v3h-2V5a1 1 0 0 1 1-1",
@@ -445,10 +446,10 @@ export function group(rows, keyOf) {
 const extreme = (rows, field, sign = 1) => { let r = null; for (const x of rows) if (x[field] != null && (!r || x[field] * sign > r.v * sign)) r = { v: x[field], t: x.t }; return r; };
 
 /** Counts from which direction and how strongly the wind blew. pairs: [[degrees, km/h], ...] */
-export const BINS = [12, 29, 50, Infinity];
-export function windRose(pairs) {
+export const BINS = [12, 29, 50, Infinity], CALM_BINS = [3, 6, 12, Infinity];
+export function windRose(pairs, bins = BINS) {
   const dirs = Array.from({ length: 16 }, () => [0, 0, 0, 0]); let calm = 0, all = 0;
-  for (const [d, v] of pairs) { if (d == null || v == null) continue; all++; if (v < 1) { calm++; continue; } dirs[Math.round((((d % 360) + 360) % 360) / 22.5) % 16][BINS.findIndex((x) => v < x)]++; }
+  for (const [d, v] of pairs) { if (d == null || v == null) continue; all++; if (v < 1) { calm++; continue; } dirs[Math.round((((d % 360) + 360) % 360) / 22.5) % 16][bins.findIndex((x) => v < x)]++; }
   return { dirs, calm, all };
 }
 /** Notable days with the thresholds of the German weather service. rows: one entry per day. */
@@ -482,9 +483,9 @@ export function buildStations(list, hass, hide = new Set()) {
   for (const r of list) {
     if (r.platform !== DOMAIN || r.disabled_by || hide.has(r.entity_id) || !hass.states[r.entity_id] || !r.unique_id) continue;
     const key = r.unique_id.slice(r.unique_id.lastIndexOf("-") + 1), id = r.device_id || r.config_entry_id;
-    if (!stations.has(id)) { const d = hass.devices?.[id] || {}; stations.set(id, { id, name: d.name_by_user || d.name || "Ecowitt", model: d.model || "", area: hass.areas?.[d.area_id]?.name || "", e: {}, channels: {}, batteries: [], ids: [] }); }
+    if (!stations.has(id)) { const d = hass.devices?.[id] || {}; stations.set(id, { id, name: d.name_by_user || d.name || "Ecowitt", model: d.model || "", area: hass.areas?.[d.area_id]?.name || "", e: {}, channels: {}, batteries: [], names: {}, ids: [] }); }
     const st = stations.get(id), role = ROLE_OF.get(key); st.ids.push(r.entity_id);
-    if (role) { st.e[role] ||= r.entity_id; continue; }
+    if (role) { st.e[role] ||= r.entity_id; if (r.name) st.names[role] ||= r.name.replace(TYPE_WORDS, "") || r.name; continue; }
     if (/batt\d*$/.test(key)) { st.batteries.push({ id: r.entity_id, key, name: r.name || r.original_name || r.entity_id }); continue; }
     for (const [re, g, field] of CHANNELS) { const m = key.match(re); if (!m) continue; const c = ((st.channels[g] ||= {})[m[1]] ||= { group: g, no: Number(m[1]), r: {} }); c.r[field] ||= r.entity_id; if (r.name) c.name ||= r.name.replace(TYPE_WORDS, "") || r.name; c.area ||= hass.areas?.[r.area_id]?.name; break; }
   }
@@ -495,7 +496,7 @@ const STYLE = `
 :host { display:block; --good:#0a7d5f; --medium:#a86400; --bad:#c9302a; --heat:#d9541e; --water:#1f74c4; --airc:#0a7d5f; --sunc:#e8a100; --sunl:#a87400; --pressc:#7a55c7; --nightc:#5361c9; --w0:#9ad9c6; --w1:#45b394; --w2:#0a7d5f; --w3:#04402f;
   --ink:var(--primary-text-color,#16242b); --muted:var(--secondary-text-color,#5b6a72); --surface:var(--ha-card-background,var(--card-background-color,#fff));
   --accent:var(--primary-color,#0288d1); --line:color-mix(in srgb,var(--ink) 13%,transparent); --tint:color-mix(in srgb,var(--ink) 5%,var(--surface)); }
-:host([dark]) { --good:#37d3ab; --medium:#ffc04a; --bad:#ff7169; --heat:#f0743c; --water:#4f9fec; --airc:#22b592; --sunc:#ffc53d; --sunl:#d9a01f; --pressc:#a98bf0; --nightc:#8c98f5; --w0:#1f5e50; --w1:#22917a; --w2:#4fd0ae; --w3:#c9f7e8; }
+:host([dark]) { --good:#37d3ab; --medium:#ffc04a; --bad:#ff7169; --heat:#f0743c; --water:#4f9fec; --airc:#22b592; --sunc:#ffc53d; --sunl:#d9a01f; --pressc:#a98bf0; --nightc:#8c98f5; --w0:#2b7263; --w1:#2a9f86; --w2:#4fd0ae; --w3:#c9f7e8; }
 * { box-sizing:border-box; }
 ha-card { display:block; overflow:clip; color:var(--ink); background:var(--surface); border-radius:var(--ha-card-border-radius,12px); font-family:var(--ha-font-family-body,var(--primary-font-family,system-ui,sans-serif)); font-size:14px; line-height:1.45; container-type:inline-size; }
 button { font:inherit; color:inherit; cursor:pointer; } button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -561,12 +562,12 @@ dl { margin:8px 0 0; } dl div { display:flex; justify-content:space-between; gap
 .l-temp { stroke:var(--heat); stroke-width:2; } .fill.l-temp { fill:var(--heat); } .l-dew { stroke:var(--ink); stroke-width:1.5; stroke-dasharray:5 4; opacity:.6; } .l-hum { stroke:var(--water); stroke-width:2; } .fill.l-hum { fill:var(--water); } .l-press { stroke:var(--pressc); stroke-width:2; } .fill.l-press { fill:var(--pressc); } .l-sun { stroke:var(--sunl); stroke-width:2; } .fill.l-sun { fill:var(--sunl); } .l-wind { stroke:var(--airc); stroke-width:2; } .l-gust { stroke:var(--airc); stroke-width:1.5; stroke-dasharray:2 4; }
 .b-rain { fill:var(--water); } svg.p .b-band { fill:var(--airc); opacity:.2; } svg.p .b-band.warm { fill:var(--heat); } .gridl { stroke:var(--line); stroke-width:1; } .zero { stroke:var(--water); stroke-width:1.5; opacity:.7; }
 .legend { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:6px; font-size:13px; color:var(--muted); } .legend span { display:inline-flex; align-items:center; gap:6px; } .k { width:16px; height:0; border-top:2px solid var(--heat); } .k.dash { border-top:2px dashed var(--ink); opacity:.65; } .k.band { height:12px; border:0; background:var(--heat); opacity:.25; } .k.k-wind { border-color:var(--airc); } .k.k-gust { border-top:2px dotted var(--airc); } .k.w { width:14px; height:14px; border:0; border-radius:3px; }
-.w0 { fill:var(--w0); background:var(--w0); } .w1 { fill:var(--w1); background:var(--w1); } .w2 { fill:var(--w2); background:var(--w2); } .w3 { fill:var(--w3); background:var(--w3); }
+.tile.inset .spark svg { width:calc(100% - 32px); margin:0 auto; } .w0 { fill:var(--w0); background:var(--w0); } .w1 { fill:var(--w1); background:var(--w1); } .w2 { fill:var(--w2); background:var(--w2); } .w3 { fill:var(--w3); background:var(--w3); }
 .roseBox { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px 32px; align-items:center; margin-top:12px; } .rose { display:block; width:100%; max-width:360px; margin:0 auto; } .rose path { stroke:var(--surface); stroke-width:1; } .ringl { fill:none; stroke:var(--line); } .rt { font-size:10.5px; fill:var(--muted); text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:var(--surface); stroke-width:3px; } .roseBox .legend { margin-top:12px; }
 .meter { display:block; height:5px; margin-top:6px; border-radius:3px; background:var(--line); overflow:hidden; } .meter i { display:block; height:100%; border-radius:3px; background:var(--water); }
 .row > span:first-of-type { flex:1; min-width:0; } .row .i:first-child:not([class*=s-]) { color:var(--muted); } .row .s-bad { color:var(--bad); } .row .s-warn { color:var(--medium); }
 @container (max-width:480px) { .wrap { padding:16px; } .facts { grid-template-columns:1fr 1fr; } .hero { padding:16px 16px 70px; } .huge { font-size:60px; } .wind { width:100%; } .wtext { max-width:none; } table { font-size:13px; } th { font-size:12px; } td,th { padding-left:6px; } }
-@container (min-width:330px) and (max-width:560px) { .tiles { grid-template-columns:1fr 1fr; gap:10px; } .tile { padding-top:12px; } .tile > span:not(.spark) { padding:0 12px; } .mid { font-size:26px; } }
+@container (min-width:330px) and (max-width:560px) { .tiles { grid-template-columns:1fr 1fr; gap:10px; } .tile { padding-top:12px; } .tile > span:not(.spark) { padding:0 12px; } .mid { font-size:26px; } .tile:last-child:nth-child(odd) { grid-column:1/-1; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 `;
 
@@ -637,7 +638,7 @@ class EcowittStationCard extends Base {
   _date(ms, o) { return new Intl.DateTimeFormat(this._lang, { timeZone: this._zone, ...o }).format(ms); }
   _time(ms, day = false) { const f = this._hass.locale?.time_format, hour12 = f === "12" ? true : f === "24" ? false : undefined; return this._date(ms, { ...(day ? { weekday: "short" } : {}), hour: "2-digit", minute: "2-digit", hour12 }); }
   _day(ms, year = false) { return this._date(ms, { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) }); }
-  _when(ms) { return this._range === 1 ? this._time(ms, this._key(ms) !== this._key(Date.now())) : this._range === 7 ? this._time(ms, true) : this._day(ms); }
+  _when(ms) { return this._range === 1 ? this._time(ms, this._key(ms) !== this._key(Date.now())) : this._range === 7 ? `${this._date(ms, { weekday: "short", day: "numeric", month: "numeric" })}, ${this._time(ms)}` : this._day(ms); }
   _key(ms) { const z = this._zone || ""; if (this._keyZone !== z) { this._keyZone = z; this._keyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: this._zone, year: "numeric", month: "2-digit", day: "2-digit" }); } return this._keyFmt.format(ms); }
   _compass(deg) { const [n, e, s, w] = this.t.dirs, i = Math.round((((deg % 360) + 360) % 360) / 22.5) % 16; return ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"][i].replace(/[NESW]/g, (c) => ({ N: n, E: e, S: s, W: w })[c]); }
 
@@ -702,7 +703,11 @@ class EcowittStationCard extends Base {
   _channels(st) { return GROUPS.flatMap((g) => Object.values(st.channels[g] || {}).sort((a, b) => a.no - b.no)); }
 
   /* ---------- history ---------- */
-  _past(st, range = this._range) { return this._slotsData.get(`${st.id}|${range}`)?.data || null; }
+  _past(st, range = this._range) {
+    const p = this._slotsData.get(`${st.id}|${range}`)?.data || null; if (!p || p.raw || range === 365 || !p.rain.length) return p;
+    const day = this._slotsData.get(`${st.id}|1`)?.data, last = p.rain.at(-1).end; if (!day || day.end <= last) return p; // statistics end with the last full hour, the single readings fill the rest
+    return { ...p, rain: [...p.rain, { t: last, end: day.end, mean: null, min: null, max: null, change: fallen(day.rain, last, day.end) }] };
+  }
   async _load() {
     if (!this._hass?.callWS || !this.isConnected) return;
     if (!this._list || this._listFor !== this._hass.entities) { // the list with the unique IDs is only read again when an entity changes
@@ -760,7 +765,7 @@ class EcowittStationCard extends Base {
     const co = high([v.co2in, v.co2]); if (co > 1000) add(co > 2000 ? "bad" : "warn", "home", "co2", `${this._n(co)} ppm`);
     const dust = [...this._channels(st).filter((c) => c.group === "pm").map((c) => [this._chName(c), this._raw(c.r.day)]), [this.t.airq, this._raw(st.e.coPmDay)]];
     for (const [name, x] of dust) if (x > 15) add(x > 35 ? "warn" : "info", "wind", "dust", name, `${this._n(x)} µg/m³`);
-    if (v.hin >= 60 && v.wIn != null && v.wOut != null && v.wIn - v.wOut >= 1.5 && !(v.rate > 0)) add("info", "home", "airing", this._pct(v.hin), `${this._n(v.wIn - v.wOut, 1)} g/m³`);
+    if (v.hin >= 60 && v.tin >= 12 && v.wIn != null && v.wOut != null && v.wIn - v.wOut >= 1.5 && !(v.rate > 0)) add("info", "home", "airing", this._pct(v.hin), `${this._n(v.wIn - v.wOut, 1)} g/m³`);
     const min = num(this._config.soil_min) ?? 20;
     for (const c of this._channels(st)) if (c.group.startsWith("soil") && c.r.hum) { const x = this._raw(c.r.hum); if (x != null && x < min) add("info", "soil", "soil", this._chName(c), this._pct(x)); }
     for (const b of st.batteries) if (this._batt(b).low) add("warn", "battery", "battery", `${b.name}: ${this._batt(b).text}`);
@@ -774,7 +779,7 @@ class EcowittStationCard extends Base {
     if (!l) return msg(this._listError ? t.failed : t.loading);
     if (!l.length) return msg(t.none, t.noneText);
     const many = l.length > 1, cur = this._current(), detail = !many || l.some((s) => s.id === this._sel), one = many ? null : this._live(cur);
-    const head = `<div class="head"><div><h2>${esc(this._config.title || t.title)}</h2>${one ? `<p class="sub">${esc(cur.label)} · ${t.ago(one.age)}</p>` : ""}</div><div class="seg" role="group" aria-label="${t.view}">${["overview", "analysis"].map((k) => `<button data-view="${k}" data-key="v-${k}" aria-pressed="${this._view === k}">${t[k]}</button>`).join("")}</div></div>`;
+    const head = `<div class="head"><div><h2>${esc(this._config.title || t.title)}</h2>${one ? `<p class="sub">${cur.label === (this._config.title || t.title) ? "" : `${esc(cur.label)} · `}${t.ago(one.age)}</p>` : ""}</div><div class="seg" role="group" aria-label="${t.view}">${["overview", "analysis"].map((k) => `<button data-view="${k}" data-key="v-${k}" aria-pressed="${this._view === k}">${t[k]}</button>`).join("")}</div></div>`;
     this._patch([["head", head], ...(this._view === "analysis" ? this._drawAnalysis(cur, l) : detail ? this._drawStation(cur, many) : this._drawHome(l))]);
   }
   /** Replaces only the parts whose markup changed, so focus and scrolling survive live updates. */
@@ -820,17 +825,17 @@ class EcowittStationCard extends Base {
       <dl class="mini">${v.feels != null ? stat(t.feels, this._f(st, "temp", v.feels)) : ""}${v.hi && !v.offline ? stat(t.high, this._f(st, "temp", v.hi.v)) + stat(t.low, this._f(st, "temp", v.lo.v)) : ""}</dl></div>`;
     parts.push(["hero", `<div class="hero sky-${v.cond.cls}">${weather}${st.e.wind ? this._dial(st, v) : ""}${p && st.e.temp ? `<div class="spark">${this._spark(p.temp, p, "l-temp", 0.4, 4)}</div>` : ""}</div>`]);
     parts.push(["notes", this._notesHtml(this._notes(st, v), false)]);
-    const tiles = [], tile = (id, ico, name, big, unit, lines, spark = "") => tiles.push(`<button class="tile" data-info="${esc(id)}" data-key="i-${esc(id)}"><span class="tname">${icon(ico)}${name}</span><span class="mid">${big}<small> ${unit}</small></span>${lines.filter(Boolean).map((x) => `<span class="line">${x}</span>`).join("")}<span class="spark">${spark}</span></button>`);
+    const tiles = [], tile = (id, ico, name, big, unit, lines, spark = "", cls = "") => tiles.push(`<button class="tile ${cls}" data-info="${esc(id)}" data-key="i-${esc(id)}"><span class="tname">${icon(ico)}${name}</span><span class="mid">${big}<small> ${unit}</small></span>${lines.filter(Boolean).map((x) => `<span class="line">${x}</span>`).join("")}<span class="spark">${spark}</span></button>`);
     const r = st.rain;
     if (r.Day) {
       const sums = [["weekR", r.Week], ["monthR", r.Month], ["yearR", r.Year]].filter(([, id]) => this._value(id) != null).map(([k, id]) => `<i>${t[k]} <b>${this._f(st, "rain", this._value(id))}</b></i>`);
-      tile(r.Day, "rain", `${t.rain}, ${t.strikes}`, this._bare(st, "rain", v.rainDay), this._unit(st, "rain"), [v.rate == null ? "" : v.rate > 0 ? `${t.rainNow} ${this._f(st, "rate", v.rate)}` : t.dry, sums.length ? `<span class="sums">${sums.join("")}</span>` : ""], p ? this._rainSpark(p) : "");
+      tile(r.Day, "rain", `${t.rain}, ${t.strikes}`, this._bare(st, "rain", v.rainDay), this._unit(st, "rain"), [v.rate == null ? "" : v.rate > 0 ? `${t.rainNow} ${this._f(st, "rate", v.rate)}` : t.dry, sums.length ? `<span class="sums">${sums.join("")}</span>` : ""], p ? this._rainSpark(p) : "", "inset");
     }
     if (st.e.press || st.e.pabs) tile(st.e.press || st.e.pabs, "gauge", t.pressure, this._bare(st, "press", v.press), this._unit(st, "press"), [v.trend == null ? "" : this._trendText(v.trend), v.trend == null ? "" : `${this._diff(st, "press", v.trend)} ${t.in3h}`], p ? this._spark(p.press, p, "l-press", 0.5, 8) : "");
     if (st.e.hum) tile(st.e.hum, "drop", t.humidity, v.hum == null ? "–" : this._n(v.hum), "%", [v.dew == null ? "" : `${t.dew} ${this._f(st, "temp", v.dew)}`], p ? this._spark(p.hum, p, "l-hum", 2, 30) : "");
     if (st.e.solar || st.e.uv) tile(st.e.solar || st.e.uv, "sun", t.sun, st.e.solar ? (v.solar == null ? "–" : this._n(v.solar)) : v.uv == null ? "–" : this._n(v.uv), st.e.solar ? "W/m²" : "UV", [v.uv == null ? "" : `${t.uv} ${this._n(v.uv)}, ${this._uvText(v.uv)}`, v.wbgt == null ? "" : `${t.globe} ${this._f(st, "temp", v.wbgt)}`], p ? this._spark(p.solar, p, "l-sun", 0, 100, true) : "");
-    if (st.e.tin || st.e.hin) { const d = v.wIn != null && v.wOut != null ? v.wOut - v.wIn : null;
-      tile(st.e.tin || st.e.hin, "home", t.inside, this._bare(st, "temp", v.tin), this._unit(st, "temp"), [[v.hin == null ? "" : `${t.humidity} ${this._pct(v.hin)}`, v.co2in == null ? "" : `CO₂ ${this._n(v.co2in)} ppm`].filter(Boolean).join(" · "), d == null ? "" : Math.abs(d) < 0.5 ? t.airSame : `${d < 0 ? t.airDry : t.airWet}: ${d < 0 ? "−" : "+"}${this._n(Math.abs(d), 1)} g/m³`], p ? this._spark(p.tin, p, "l-temp", 0.3, 3) : ""); }
+    if (st.e.tin || st.e.hin) { const d = v.tin >= 12 && v.wIn != null && v.wOut != null ? v.wOut - v.wIn : null;
+      tile(st.e.tin || st.e.hin, "home", esc(st.names.tin || t.inside), this._bare(st, "temp", v.tin), this._unit(st, "temp"), [[v.hin == null ? "" : `${t.humidity} ${this._pct(v.hin)}`, v.co2in == null ? "" : `CO₂ ${this._n(v.co2in)} ppm`].filter(Boolean).join(" · "), d == null ? "" : Math.abs(d) < 0.5 ? t.airSame : `${d < 0 ? t.airDry : t.airWet}: ${d < 0 ? "−" : "+"}${this._n(Math.abs(d), 1)} g/m³`], p ? this._spark(p.tin, p, "l-temp", 0.3, 3) : ""); }
     if (st.e.boltNum || st.e.boltTime) tile(st.e.boltNum || st.e.boltTime, "bolt", t.light, v.boltNum == null ? "–" : this._n(v.boltNum), t.strikes, [v.boltAt == null ? "" : `${t.lastStrike}: ${this._key(v.boltAt) === this._key(Date.now()) ? this._time(v.boltAt) : this._day(v.boltAt)}${v.boltDist == null ? "" : `, ${this._f(st, "dist", v.boltDist)}`}`]);
     if (tiles.length) parts.push(["tiles", `<section><h3>${t.last24}</h3><div class="tiles">${tiles.join("")}</div></section>`]);
     parts.push(["more", this._more(st)]);
@@ -860,7 +865,7 @@ class EcowittStationCard extends Base {
     const e = st.e, main = e.co2 || e.coPm;
     if (main) row("wind", main, t.airq, [e.coPm && `PM2,5 ${D(e.coPm) || "–"}`.replace("2,5", this._n(2.5, 1)), e.coPm10 && `PM10 ${D(e.coPm10) || "–"}`, e.coTemp && T(e.coTemp), e.coHum && P(e.coHum)].filter(Boolean).join(" · "), e.co2 ? `CO₂ ${this._raw(e.co2) == null ? "–" : `${this._n(this._raw(e.co2))} ppm`}` : D(e.coPm) || "–");
     const bats = [...st.batteries].map((b) => [b, this._batt(b)]).sort((a, b) => b[1].low - a[1].low || a[0].name.localeCompare(b[0].name, undefined, { numeric: true }));
-    return `<div class="cols">${rows.length ? `<section><h3>${t.more}</h3><ul class="list">${rows.join("")}</ul></section>` : ""}${bats.length ? `<section><h3>${t.batteries}</h3><ul class="list">${bats.map(([b, x]) => `<li><button class="row" data-info="${esc(b.id)}" data-key="i-${esc(b.id)}">${icon("battery", x.low ? "s-warn" : "")}<span><b>${esc(b.name)}</b></span><em>${x.low && !/^\D+$/.test(x.text) ? `${t.lowB} · ` : ""}${x.text}</em>${icon("chevron")}</button></li>`).join("")}</ul></section>` : ""}</div>`;
+    return `<div class="cols">${rows.length ? `<section><h3>${t.more}</h3><ul class="list">${rows.join("")}</ul></section>` : ""}${bats.length ? `<section><h3>${t.batteries}</h3><ul class="list">${bats.map(([b, x]) => `<li><button class="row" data-info="${esc(b.id)}" data-key="i-${esc(b.id)}">${icon(x.low ? "battery" : "full", x.low ? "s-warn" : "")}<span><b>${esc(b.name)}</b></span><em>${x.low && !/^\D+$/.test(x.text) ? `${t.lowB} · ` : ""}${x.text}</em>${icon("chevron")}</button></li>`).join("")}</ul></section>` : ""}</div>`;
   }
 
   /* ---------- lines and bars ---------- */
@@ -952,11 +957,11 @@ class EcowittStationCard extends Base {
     const t = this.t, angle = this._state(st.e.dir)?.attributes.state_class === "measurement_angle", day = this._past(st, 1), single = this._range === 1 || !angle; let pairs = [];
     if (single) { if (day) for (let x = day.start; x < day.end; x += 5 * MIN) pairs.push([at(day.dir, x), at(day.wind, x)]); }
     else { const speed = new Map(p.wind.map((r) => [r.t, r.mean])); pairs = p.dir.map((r) => [r.mean, speed.get(r.t)]); }
-    const { dirs, calm, all } = windRose(pairs); if (!all) return "";
+    const windy = pairs.filter(([d, v]) => d != null && v >= 12).length, bins = windy < pairs.length * 0.05 ? CALM_BINS : BINS, { dirs, calm, all } = windRose(pairs, bins); // finer steps for sheltered places if (!all) return "";
     const sums = dirs.map((d) => d.reduce((x, y) => x + y, 0)), top = Math.max(...sums) / all, ring = [0.05, 0.1, 0.2, 0.25, 0.5].find((x) => top / x <= 3) || 0.5, max = Math.max(ring, Math.ceil(top / ring - 1e-9) * ring), R = (x) => 14 + (x / max) * 112, pt = (deg, r) => { const a = ((deg - 90) * Math.PI) / 180; return `${(150 + Math.cos(a) * r).toFixed(1)} ${(150 + Math.sin(a) * r).toFixed(1)}`; };
     const rings = []; for (let x = ring; x <= max + 1e-9; x += ring) rings.push(x);
     const wedge = dirs.map((d, i) => { let from = 0; return d.map((c, k) => { if (!c) return ""; const r0 = R(from / all), r1 = R((from += c) / all), a = i * 22.5 - 8.5, z = i * 22.5 + 8.5; return `<path class="w${k}" d="M${pt(a, r0)}L${pt(a, r1)}A${r1.toFixed(1)} ${r1.toFixed(1)} 0 0 1 ${pt(z, r1)}L${pt(z, r0)}A${r0.toFixed(1)} ${r0.toFixed(1)} 0 0 0 ${pt(a, r0)}Z"/>`; }).join(""); }).join("");
-    const [n, e, s, w] = t.dirs, best = sums.map((x, i) => [x, i]).filter(([x]) => x).sort((a, b) => b[0] - a[0]).slice(0, 4), u = this._unit(st, "speed"), lim = BINS.slice(0, 3).map((x) => this._bare(st, "speed", x)), un = u === "Beaufort" ? "Bft" : u, keys = [`< ${lim[0]}`, `${lim[0]}–${lim[1]}`, `${lim[1]}–${lim[2]}`, `> ${lim[2]}`];
+    const [n, e, s, w] = t.dirs, best = sums.map((x, i) => [x, i]).filter(([x]) => x).sort((a, b) => b[0] - a[0]).slice(0, 4), u = this._unit(st, "speed"), lim = bins.slice(0, 3).map((x) => this._bare(st, "speed", x)), un = u === "Beaufort" ? "Bft" : u, keys = [`< ${lim[0]}`, `${lim[0]}–${lim[1]}`, `${lim[1]}–${lim[2]}`, `> ${lim[2]}`];
     return `<section><h3>${t.rose}</h3><p class="sub">${t.roseSub}</p>${!angle && this._range > 1 ? `<p class="hint">${t.rose24}</p>` : ""}<div class="roseBox"><svg class="rose" viewBox="0 0 300 300" role="img" aria-label="${t.rose}">${rings.map((x) => `<circle class="ringl" cx="150" cy="150" r="${R(x).toFixed(1)}"/>`).join("")}${wedge}${rings.map((x) => `<text class="rt" x="${pt(33.75, R(x)).split(" ")[0]}" y="${pt(33.75, R(x)).split(" ")[1]}">${this._pct(x * 100)}</text>`).join("")}${[[n, 150, 14], [e, 288, 155], [s, 150, 296], [w, 12, 155]].map(([c, x, y]) => `<text class="lt" x="${x}" y="${y}">${c}</text>`).join("")}</svg>
       <div><dl>${best.map(([x, i]) => `<div><dt>${this._compass(i * 22.5)}</dt><dd>${this._pct((x / all) * 100)}</dd></div>`).join("")}<div><dt>${t.calm}</dt><dd>${this._pct((calm / all) * 100)}</dd></div></dl><div class="legend">${keys.map((k, i) => `<span><i class="k w w${i}"></i>${k} ${un}</span>`).join("")}</div></div></div></section>`;
   }
@@ -971,6 +976,7 @@ class EcowittStationCard extends Base {
     const t = this.t, p = this._past(st, 365), slot = this._slotsData.get(`${st.id}|365`);
     if (!this._hasData(p)) return `<section><h3>${t.months}</h3><p class="sub">${slot?.error ? t.histErr : slot?.loaded ? t.histNone : t.histLoad}</p></section>`;
     const key = (x) => this._key(x), days = (k) => p[k].map((r) => ({ ...r, key: key(r.t) })), temp = days("temp"), rain = days("rain"), month = (k) => new Map(group(p[k], (x) => key(x).slice(0, 7)).map((r) => [r.key, r])), T = month("temp"), R = month("rain"), G = month("gust");
+    const cur = key(Date.now()).slice(0, 7), own = this._value(st.rain.Month); if (R.has(cur) && own > R.get(cur).change) R.set(cur, { ...R.get(cur), change: own }); // the station also counts while Home Assistant is off
     const all = [...new Set([...T.keys(), ...R.keys(), ...G.keys()])].sort().reverse(), F = (k, v) => this._f(st, k, v), B = (k, v) => this._bare(st, k, v), label = (k) => this._date(new Date(`${k}-15T12:00:00Z`), { month: "long", ...(k.slice(0, 4) === key(Date.now()).slice(0, 4) ? {} : { year: "numeric" }) });
     const table = this._table([t.month, ...this._heads(st)], all.map((k) => [esc(label(k)), B("temp", T.get(k)?.mean), B("temp", T.get(k)?.min), B("temp", T.get(k)?.max), B("rain", R.get(k)?.change), B("speed", G.get(k)?.max)]));
     const rec = [[t.high, "temp", extreme(p.temp, "max")], [t.low, "temp", extreme(p.temp, "min", -1)], [t.gustMax, "speed", extreme(p.gust, "max")], [t.wettest, "rain", extreme(p.rain, "change")]].filter(([, , x]) => x && !(x.v === 0)), d = dayTypes(temp, rain, key(Date.now()));
