@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Alle Bereiche lassen sich über ihre Überschrift ein- und ausklappen, der Browser merkt sich das
+- Neue Option `collapsed` legt fest, was anfangs eingeklappt ist, auch im Editor
+- Hinweise und schwache Batterien bleiben eingeklappt als Anzahl sichtbar
+
+Fold and unfold every section with its heading, remembered by the browser. New option `collapsed` sets what is folded at first. Hints and low batteries stay visible as a number.
+
 ## 0.1.3
 
 - Sicherheit: Einheiten aus Entitätsattributen werden nur übernommen, wenn die Karte sie kennt

@@ -62,6 +62,7 @@ Copy `ecowitt-station-card.js` to `/config/www/` and add `/local/ecowitt-station
 - **Airing:** compares the water in the air at the base station and outdoors and tells you whether airing dries the room. Only from 12 °C at the base station.
 - **More sensors:** temperature and humidity channels, soil moisture, temperature probes, leaf wetness, fine dust, CO₂, water leak, depth and all batteries.
 - **Analysis:** key figures, charts and a wind rose for 24 hours, 7 or 30 days. Plus monthly comparison, records and notable days of the last 12 months.
+- **Foldable:** fold and unfold every section with its heading. Hints and low batteries stay visible as a number while folded.
 - Light and dark, visual editor
 - °C or °F, km/h, m/s or mph, mm or inches, following your entities
 - English, German, Dutch, French, Italian, Spanish and Polish, following the language of your Home Assistant profile. Other languages see English.
@@ -79,6 +80,7 @@ type: custom:ecowitt-station-card
 | `station` | – | Show only this station (device ID, selectable in the editor) |
 | `exclude` | – | List of entities to hide |
 | `rain` | `auto` | Rain gauge: `gauge` (tipping bucket), `piezo` (WS85, WS90) or `auto`. If a station has both, `auto` uses the tipping bucket. |
+| `collapsed` | – | List of sections that are folded at first: `notes`, `stations`, `last24`, `more`, `batteries`, `key`, `history`, `rose`, `compare`, `months`, `records`, `days` |
 | `soil_min` | `20` | Hint when soil moisture falls below this value in % |
 
 ### Entities used
@@ -97,6 +99,7 @@ type: custom:ecowitt-station-card
 
 - **Name your sensors:** rename the entity in Home Assistant, for example "Temperature 1" to "Greenhouse". The card uses that name. Without a name of its own it uses the area.
 - **Base station** is the sensor inside the gateway or console. Ecowitt calls it "Indoor", but it measures wherever the device is placed. If you rename the entity "Indoor Temperature", for example to "Garden shed", the tile uses that name.
+- **Folded sections** are remembered by each browser, so phone and PC can look different. Changing `collapsed` applies the new default again.
 - **Sunny or cloudy** is an estimate: the card compares the measured solar radiation with a cloudless sky at your location. Shade on the sensor looks like clouds.
 - **Slippery surfaces and ground frost** are hints based on temperature, dew point and rain. They do not replace official warnings.
 - **Long periods** use the long-term statistics of Home Assistant. They only start once the integration is set up.

@@ -62,6 +62,7 @@ Falls HACS die Ressource nicht selbst einträgt, füge sie unter **Einstellungen
 - **Lüften:** Vergleicht das Wasser in der Luft an der Basisstation und draußen und sagt, ob Lüften trocknet. Erst ab 12 °C an der Basisstation.
 - **Weitere Sensoren:** Temperatur- und Feuchtekanäle, Bodenfeuchte, Temperaturfühler, Blattnässe, Feinstaub, CO₂, Wassermelder, Pegel und alle Batterien.
 - **Analyse:** Kennzahlen, Verlaufskurven und Windrose für 24 Stunden, 7 oder 30 Tage. Dazu Monatsvergleich, Rekorde und besondere Tage der letzten 12 Monate.
+- **Einklappbar:** Jeder Bereich lässt sich über seine Überschrift ein- und ausklappen. Hinweise und schwache Batterien bleiben auch eingeklappt als Anzahl sichtbar.
 - Hell und dunkel, visueller Editor
 - °C oder °F, km/h, m/s oder mph, mm oder Zoll, passend zu deinen Entitäten
 - Deutsch, Englisch, Niederländisch, Französisch, Italienisch, Spanisch und Polnisch, passend zur Sprache deines Home-Assistant-Profils. Andere Sprachen sehen Englisch.
@@ -79,6 +80,7 @@ type: custom:ecowitt-station-card
 | `station` | – | Nur diese Station zeigen (Geräte-ID, im Editor auswählbar) |
 | `exclude` | – | Liste von Entitäten, die nicht erscheinen sollen |
 | `rain` | `auto` | Regenmesser: `gauge` (Kippwaage), `piezo` (WS85, WS90) oder `auto`. Hat eine Station beide, nimmt `auto` die Kippwaage. |
+| `collapsed` | – | Liste der Bereiche, die anfangs eingeklappt sind: `notes`, `stations`, `last24`, `more`, `batteries`, `key`, `history`, `rose`, `compare`, `months`, `records`, `days` |
 | `soil_min` | `20` | Hinweis, wenn die Bodenfeuchte unter diesen Wert in % fällt |
 
 ### Verwendete Entitäten
@@ -97,6 +99,7 @@ type: custom:ecowitt-station-card
 
 - **Sensoren benennen:** Benenne die Entität in Home Assistant um, zum Beispiel „Temperature 1“ in „Gewächshaus“. Die Karte übernimmt den Namen. Ohne eigenen Namen nutzt sie den Bereich.
 - **Basisstation** ist der Fühler im Gateway oder in der Konsole. Ecowitt nennt ihn „Indoor“, er misst aber dort, wo das Gerät steht. Benennst du die Entität „Indoor Temperature“ um, zum Beispiel in „Gartenhaus“, heißt die Kachel so.
+- **Eingeklappte Bereiche** merkt sich jeder Browser selbst. Handy und PC können also unterschiedlich aussehen. Änderst du `collapsed`, gilt wieder die neue Voreinstellung.
 - **Sonnig oder bewölkt** ist geschätzt: Die Karte vergleicht die gemessene Sonnenstrahlung mit der eines wolkenlosen Himmels an deinem Standort. Schatten auf dem Sensor sieht aus wie Wolken.
 - **Glätte und Bodenfrost** sind Hinweise aus Temperatur, Taupunkt und Regen. Sie ersetzen keine amtliche Warnung.
 - **Lange Zeiträume** nutzen die Langzeitstatistik von Home Assistant. Sie beginnt erst, wenn die Integration eingerichtet ist.

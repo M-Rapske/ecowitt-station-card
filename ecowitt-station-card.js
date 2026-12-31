@@ -1,10 +1,14 @@
 /*! Ecowitt Station Card | MIT | for https://www.home-assistant.io/integrations/ecowitt */
-const VERSION = "0.1.3";
+const VERSION = "0.2.0";
 const CARD_TYPE = "ecowitt-station-card";
 const DOMAIN = "ecowitt";
 const HOUR = 3600e3, MIN = 60e3, DAY = 24 * HOUR;
 /** The integration marks sensors as unavailable after 11 minutes. Older versions keep the last value, so the card checks as well. */
 const STALE = 20 * MIN;
+
+/** Sections that can be folded. The names are also the keys of their headings in TEXT. */
+const SECTIONS = ["notes", "stations", "last24", "more", "batteries", "key", "history", "rose", "compare", "months", "records", "days"];
+const STORE = `${CARD_TYPE}:folded`;
 
 const ICON = {
   back: "M20 11H7.83l5.59-5.59L12 4l-8 8l8 8l1.41-1.41L7.83 13H20z",
@@ -80,7 +84,7 @@ const TEXT = {
       soil: ["Boden trocken", (n, a) => `${n}: ${a}`],
       battery: ["Batterie schwach", (a) => a],
     },
-    form: { title: "Titel", view: "Startansicht", station: "Nur diese Station zeigen", exclude: "Sensoren ausblenden", rain: "Regenmesser", soil_min: "Hinweis bei Bodenfeuchte unter", auto: "Automatisch", gauge: "Kippwaage", piezo: "Piezo (WS85, WS90)" },
+    form: { title: "Titel", view: "Startansicht", station: "Nur diese Station zeigen", exclude: "Sensoren ausblenden", rain: "Regenmesser", collapsed: "Anfangs eingeklappt", soil_min: "Hinweis bei Bodenfeuchte unter", auto: "Automatisch", gauge: "Kippwaage", piezo: "Piezo (WS85, WS90)" },
   },
   en: {
     title: "Weather station", overview: "Overview", analysis: "Analysis", view: "View", stations: "Stations", station: "Station", allStations: "All stations",
@@ -128,7 +132,7 @@ const TEXT = {
       soil: ["Soil is dry", (n, a) => `${n}: ${a}`],
       battery: ["Battery low", (a) => a],
     },
-    form: { title: "Title", view: "Start view", station: "Show only this station", exclude: "Hide sensors", rain: "Rain gauge", soil_min: "Hint when soil moisture is below", auto: "Automatic", gauge: "Tipping bucket", piezo: "Piezo (WS85, WS90)" },
+    form: { title: "Title", view: "Start view", station: "Show only this station", exclude: "Hide sensors", rain: "Rain gauge", collapsed: "Folded at first", soil_min: "Hint when soil moisture is below", auto: "Automatic", gauge: "Tipping bucket", piezo: "Piezo (WS85, WS90)" },
   },
   nl: {
     title: "Weerstation", overview: "Overzicht", analysis: "Analyse", view: "Weergave", stations: "Stations", station: "Station", allStations: "Alle stations",
@@ -178,7 +182,7 @@ const TEXT = {
       soil: ["Bodem droog", (n, a) => `${n}: ${a}`],
       battery: ["Batterij zwak", (a) => a],
     },
-    form: { title: "Titel", view: "Startweergave", station: "Alleen dit station tonen", exclude: "Sensoren verbergen", rain: "Regenmeter", soil_min: "Melding bij bodemvocht onder", auto: "Automatisch", gauge: "Kantelbak", piezo: "Piëzo (WS85, WS90)" },
+    form: { title: "Titel", view: "Startweergave", station: "Alleen dit station tonen", exclude: "Sensoren verbergen", rain: "Regenmeter", collapsed: "Eerst ingeklapt", soil_min: "Melding bij bodemvocht onder", auto: "Automatisch", gauge: "Kantelbak", piezo: "Piëzo (WS85, WS90)" },
   },
   fr: {
     title: "Station météo", overview: "Aperçu", analysis: "Analyse", view: "Vue", stations: "Stations", station: "Station", allStations: "Toutes les stations",
@@ -229,7 +233,7 @@ const TEXT = {
       soil: ["Sol sec", (n, a) => `${n} : ${a}`],
       battery: ["Pile faible", (a) => a],
     },
-    form: { title: "Titre", view: "Vue de départ", station: "Afficher seulement cette station", exclude: "Masquer des capteurs", rain: "Pluviomètre", soil_min: "Avis si humidité du sol sous", auto: "Automatique", gauge: "Auget basculant", piezo: "Piézo (WS85, WS90)" },
+    form: { title: "Titre", view: "Vue de départ", station: "Afficher seulement cette station", exclude: "Masquer des capteurs", rain: "Pluviomètre", collapsed: "Replié au départ", soil_min: "Avis si humidité du sol sous", auto: "Automatique", gauge: "Auget basculant", piezo: "Piézo (WS85, WS90)" },
   },
   it: {
     title: "Stazione meteo", overview: "Panoramica", analysis: "Analisi", view: "Vista", stations: "Stazioni", station: "Stazione", allStations: "Tutte le stazioni",
@@ -280,7 +284,7 @@ const TEXT = {
       soil: ["Suolo asciutto", (n, a) => `${n}: ${a}`],
       battery: ["Batteria scarica", (a) => a],
     },
-    form: { title: "Titolo", view: "Vista iniziale", station: "Mostra solo questa stazione", exclude: "Nascondi sensori", rain: "Pluviometro", soil_min: "Avviso se umidità del suolo sotto", auto: "Automatico", gauge: "A bascula", piezo: "Piezo (WS85, WS90)" },
+    form: { title: "Titolo", view: "Vista iniziale", station: "Mostra solo questa stazione", exclude: "Nascondi sensori", rain: "Pluviometro", collapsed: "Chiuse all’inizio", soil_min: "Avviso se umidità del suolo sotto", auto: "Automatico", gauge: "A bascula", piezo: "Piezo (WS85, WS90)" },
   },
   es: {
     title: "Estación meteorológica", overview: "Resumen", analysis: "Análisis", view: "Vista", stations: "Estaciones", station: "Estación",
@@ -330,7 +334,7 @@ const TEXT = {
       soil: ["Suelo seco", (n, a) => `${n}: ${a}`],
       battery: ["Pila baja", (a) => a],
     },
-    form: { title: "Título", view: "Vista inicial", station: "Mostrar solo esta estación", exclude: "Ocultar sensores", rain: "Pluviómetro", soil_min: "Aviso si humedad del suelo bajo", auto: "Automático", gauge: "Balancín", piezo: "Piezo (WS85, WS90)" },
+    form: { title: "Título", view: "Vista inicial", station: "Mostrar solo esta estación", exclude: "Ocultar sensores", rain: "Pluviómetro", collapsed: "Plegado al inicio", soil_min: "Aviso si humedad del suelo bajo", auto: "Automático", gauge: "Balancín", piezo: "Piezo (WS85, WS90)" },
   },
   pl: {
     title: "Stacja pogodowa", overview: "Przegląd", analysis: "Analiza", view: "Widok", stations: "Stacje", station: "Stacja", allStations: "Wszystkie stacje",
@@ -379,7 +383,7 @@ const TEXT = {
       soil: ["Sucha gleba", (n, a) => `${n}: ${a}`],
       battery: ["Słaba bateria", (a) => a],
     },
-    form: { title: "Tytuł", view: "Widok początkowy", station: "Pokaż tylko tę stację", exclude: "Ukryj czujniki", rain: "Deszczomierz", soil_min: "Wskazówka przy wilgotności gleby poniżej", auto: "Automatycznie", gauge: "Korytkowy", piezo: "Piezo (WS85, WS90)" },
+    form: { title: "Tytuł", view: "Widok początkowy", station: "Pokaż tylko tę stację", exclude: "Ukryj czujniki", rain: "Deszczomierz", collapsed: "Zwinięte na początku", soil_min: "Wskazówka przy wilgotności gleby poniżej", auto: "Automatycznie", gauge: "Korytkowy", piezo: "Piezo (WS85, WS90)" },
   },
 };
 
@@ -536,7 +540,8 @@ svg.p { overflow:visible; } svg.p path { fill:none; stroke-linejoin:round; strok
 .row { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:8px 0; border:0; background:none; text-align:left; } .row > span:first-child { flex:1; min-width:0; } .row b { display:block; font-weight:600; overflow-wrap:anywhere; } .row small { display:block; font-size:13px; color:var(--muted); } .row em { font-style:normal; text-align:right; } button.row:hover b { text-decoration:underline; } .row .i { color:var(--muted); }
 .scroll { overflow-x:auto; margin-top:8px; } table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; } th { font-size:13px; font-weight:400; color:var(--muted); text-align:right; vertical-align:bottom; padding:6px 0 6px 12px; } td { padding:9px 0 9px 12px; border-top:1px solid var(--line); text-align:right; white-space:nowrap; } th:first-child,td:first-child { padding-left:0; text-align:left; white-space:normal; overflow-wrap:break-word; } td small { color:var(--muted); }
 .msg { padding:48px 20px; text-align:center; color:var(--muted); } .msg b { display:block; color:var(--ink); font-size:16px; }
-section { margin-top:28px; } .sechead { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:8px 12px; margin-bottom:10px; } section > h3 + .sub { margin-top:2px; }
+section { margin-top:18px; } section.shut { margin-top:4px; } .body > :first-child { margin-top:2px; } .tools { display:flex; flex-wrap:wrap; gap:10px 12px; margin-top:16px; } .tools .pick { margin-top:0; }
+.fold { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:0; border:0; border-radius:8px; background:none; text-align:left; font-size:16px; font-weight:600; } .fold > span:first-child { flex:1; min-width:0; } .fold > .i:last-child { color:var(--muted); transform:rotate(90deg); transition:transform .15s; } .fold[aria-expanded=false] > .i:last-child { transform:none; } .shut { border-bottom:1px solid var(--line); } .count { display:inline-flex; align-items:center; gap:5px; }
 .name { margin-top:4px; font-size:18px; } .pick { margin-top:16px; }
 .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); gap:14px; margin-top:10px; }
 .sky-sun { --sky:var(--sunc); } .sky-part { --sky:color-mix(in srgb,var(--sunc) 55%,var(--water)); } .sky-cloud,.sky-off { --sky:var(--muted); } .sky-rain { --sky:var(--water); } .sky-night { --sky:var(--nightc); }
@@ -583,6 +588,7 @@ class EcowittStationCard extends Base {
     return {
       schema: [{ name: "title", selector: { text: {} } }, { name: "view", selector: select([{ value: "overview", label: f.overview }, { value: "analysis", label: f.analysis }]) },
         { name: "station", selector: { device: { filter: { integration: DOMAIN } } } }, { name: "exclude", selector: { entity: { multiple: true, filter: { integration: DOMAIN } } } },
+        { name: "collapsed", selector: { select: { multiple: true, mode: "dropdown", options: SECTIONS.map((value) => ({ value, label: f[value] })) } } },
         { name: "", type: "grid", schema: [{ name: "rain", selector: select(["auto", "gauge", "piezo"].map((value) => ({ value, label: t[value] }))) }, { name: "soil_min", selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } }] }],
       computeLabel: (item) => t[item.name],
     };
@@ -604,8 +610,9 @@ class EcowittStationCard extends Base {
     if (!config || typeof config !== "object") throw new Error("Invalid configuration");
     if (config.soil_min != null && num(config.soil_min) == null) throw new Error("soil_min must be a number");
     if (config.exclude != null && !Array.isArray(config.exclude)) throw new Error("exclude must be a list");
+    if (config.collapsed != null && !Array.isArray(config.collapsed)) throw new Error("collapsed must be a list");
     if (config.rain != null && !["auto", "gauge", "piezo"].includes(config.rain)) throw new Error("rain must be auto, gauge or piezo");
-    this._config = config; this._view = config.view === "analysis" ? "analysis" : "overview"; this._sel = config.station || null; this._stations = null; this._slotsData.clear();
+    this._config = config; this._view = config.view === "analysis" ? "analysis" : "overview"; this._sel = config.station || null; this._stations = null; this._slotsData.clear(); this._readFolds();
     this._draw(); this._load();
   }
   set hass(hass) {
@@ -773,6 +780,25 @@ class EcowittStationCard extends Base {
     return out;
   }
 
+  /* ---------- folding ---------- */
+  /** Every browser remembers what was folded. A new "collapsed" list in the configuration starts over. */
+  _readFolds() {
+    this._foldBase = JSON.stringify([this._config.station || "", ...(this._config.collapsed || [])]); this._folds = {};
+    try { const f = JSON.parse(localStorage.getItem(STORE))?.[this._foldBase]; if (f && typeof f === "object") this._folds = f; } catch { /* no storage, folding still works until the page is reloaded */ }
+  }
+  _folded(id) { return typeof this._folds[id] === "boolean" ? this._folds[id] : (this._config.collapsed || []).includes(id); }
+  _fold(id) {
+    this._folds = { ...this._folds, [id]: !this._folded(id) };
+    try { const all = JSON.parse(localStorage.getItem(STORE)) || {}; all[this._foldBase] = this._folds; localStorage.setItem(STORE, JSON.stringify(all)); } catch { /* see above */ }
+    this._draw();
+  }
+  /** body is a function, so folded sections cost no work. hint stays visible while the section is folded. */
+  _section(id, body, hint = "") {
+    const shut = this._folded(id);
+    return `<section class="${shut ? "shut" : ""}"><h3><button class="fold" data-fold="${id}" data-key="f-${id}" aria-expanded="${!shut}"><span>${this.t[id]}</span>${shut ? hint : ""}${icon("chevron")}</button></h3>${shut ? "" : `<div class="body">${body()}</div>`}</section>`;
+  }
+  _count(n, level, ico) { return n ? `<span class="count">${icon(ico, `s-${level}`)}${n}</span>` : ""; }
+
   /* ---------- drawing ---------- */
   _draw() {
     if (!this._hass) return;
@@ -800,12 +826,12 @@ class EcowittStationCard extends Base {
 
   _notesHtml(list, many) {
     const t = this.t, order = { bad: 0, warn: 1, info: 2 }, notes = list.sort((a, b) => order[a.level] - order[b.level]), shown = this._allNotes ? notes : notes.slice(0, 3), rest = notes.length - 3;
-    return `<section><h3>${t.notes}</h3>${notes.length ? `<ul class="notes">${shown.map((n) => { const tag = many ? "button" : "div"; return `<li><${tag} class="note" ${many ? `data-station="${esc(n.st.id)}"` : ""}>${icon(n.icon, `s-${n.level}`)}<div><b>${many ? `${esc(n.st.label)}: ` : ""}${esc(n.title)}</b><span>${esc(n.text)}</span></div></${tag}></li>`; }).join("")}</ul>${rest > 0 ? `<button class="link" data-act="notes" data-key="notes">${this._allNotes ? t.fewer : t.moreNotes(rest)}</button>` : ""}` : `<div class="notes"><div class="note">${icon("check", "s-ok")}<div>${t.allFine}</div></div></div>`}</section>`;
+    return this._section("notes", () => `${notes.length ? `<ul class="notes">${shown.map((n) => { const tag = many ? "button" : "div"; return `<li><${tag} class="note" ${many ? `data-station="${esc(n.st.id)}"` : ""}>${icon(n.icon, `s-${n.level}`)}<div><b>${many ? `${esc(n.st.label)}: ` : ""}${esc(n.title)}</b><span>${esc(n.text)}</span></div></${tag}></li>`; }).join("")}</ul>${rest > 0 ? `<button class="link" data-act="notes" data-key="notes">${this._allNotes ? t.fewer : t.moreNotes(rest)}</button>` : ""}` : `<div class="notes"><div class="note">${icon("check", "s-ok")}<div>${t.allFine}</div></div></div>`}`, notes.length ? this._count(notes.length, notes[0].level, notes[0].icon) : icon("check", "s-ok"));
   }
 
   _drawHome(l) {
     const t = this.t, live = l.map((s) => [s, this._live(s)]);
-    return [["notes", this._notesHtml(live.flatMap(([s, v]) => this._notes(s, v)), true)], ["grid", `<section><h3>${t.stations}</h3><div class="grid">${live.map(([s, v]) => this._tile(s, v)).join("")}</div></section>`]];
+    return [["notes", this._notesHtml(live.flatMap(([s, v]) => this._notes(s, v)), true)], ["grid", this._section("stations", () => `<div class="grid">${live.map(([s, v]) => this._tile(s, v)).join("")}</div>`)]];
   }
   _tile(st, v) {
     const p = this._past(st, 1), vals = [];
@@ -838,7 +864,7 @@ class EcowittStationCard extends Base {
     if (st.e.tin || st.e.hin) { const d = v.tin >= 12 && v.wIn != null && v.wOut != null ? v.wOut - v.wIn : null;
       tile(st.e.tin || st.e.hin, "base", esc(st.names.tin || t.inside), this._bare(st, "temp", v.tin), this._unit(st, "temp"), [[v.hin == null ? "" : `${t.humidity} ${this._pct(v.hin)}`, v.co2in == null ? "" : `CO₂ ${this._n(v.co2in)} ppm`].filter(Boolean).join(" · "), d == null ? "" : Math.abs(d) < 0.5 ? t.airSame : `${d < 0 ? t.airDry : t.airWet}: ${d < 0 ? "−" : "+"}${this._n(Math.abs(d), 1)} g/m³`], p ? this._spark(p.tin, p, "l-temp", 0.3, 3) : ""); }
     if (st.e.boltNum || st.e.boltTime) tile(st.e.boltNum || st.e.boltTime, "bolt", t.light, v.boltNum == null ? "–" : this._n(v.boltNum), t.strikes, [v.boltAt == null ? "" : `${t.lastStrike}: ${this._key(v.boltAt) === this._key(Date.now()) ? this._time(v.boltAt) : this._day(v.boltAt)}${v.boltDist == null ? "" : `, ${this._f(st, "dist", v.boltDist)}`}`]);
-    if (tiles.length) parts.push(["tiles", `<section><h3>${t.last24}</h3><div class="tiles">${tiles.join("")}</div></section>`]);
+    if (tiles.length) parts.push(["tiles", this._section("last24", () => `<div class="tiles">${tiles.join("")}</div>`)]);
     parts.push(["more", this._more(st)]);
     return parts;
   }
@@ -866,7 +892,7 @@ class EcowittStationCard extends Base {
     const e = st.e, main = e.co2 || e.coPm;
     if (main) row("wind", main, t.airq, [e.coPm && `PM2,5 ${D(e.coPm) || "–"}`.replace("2,5", this._n(2.5, 1)), e.coPm10 && `PM10 ${D(e.coPm10) || "–"}`, e.coTemp && T(e.coTemp), e.coHum && P(e.coHum)].filter(Boolean).join(" · "), e.co2 ? `CO₂ ${this._raw(e.co2) == null ? "–" : `${this._n(this._raw(e.co2))} ppm`}` : D(e.coPm) || "–");
     const bats = [...st.batteries].map((b) => [b, this._batt(b)]).sort((a, b) => b[1].low - a[1].low || a[0].name.localeCompare(b[0].name, undefined, { numeric: true }));
-    return `<div class="cols">${rows.length ? `<section><h3>${t.more}</h3><ul class="list">${rows.join("")}</ul></section>` : ""}${bats.length ? `<section><h3>${t.batteries}</h3><ul class="list">${bats.map(([b, x]) => `<li><button class="row" data-info="${esc(b.id)}" data-key="i-${esc(b.id)}">${icon(x.low ? "battery" : "full", x.low ? "s-warn" : "")}<span><b>${esc(b.name)}</b></span><em>${x.low && !/^\D+$/.test(x.text) ? `${t.lowB} · ` : ""}${x.text}</em>${icon("chevron")}</button></li>`).join("")}</ul></section>` : ""}</div>`;
+    return `<div class="cols">${rows.length ? this._section("more", () => `<ul class="list">${rows.join("")}</ul>`) : ""}${bats.length ? this._section("batteries", () => `<ul class="list">${bats.map(([b, x]) => `<li><button class="row" data-info="${esc(b.id)}" data-key="i-${esc(b.id)}">${icon(x.low ? "battery" : "full", x.low ? "s-warn" : "")}<span><b>${esc(b.name)}</b></span><em>${x.low && !/^\D+$/.test(x.text) ? `${t.lowB} · ` : ""}${x.text}</em>${icon("chevron")}</button></li>`).join("")}</ul>`, this._count(bats.filter(([, x]) => x.low).length, "warn", "battery")) : ""}</div>`;
   }
 
   /* ---------- lines and bars ---------- */
@@ -898,15 +924,14 @@ class EcowittStationCard extends Base {
 
   _drawAnalysis(st, l) {
     const t = this.t, parts = [], p = this._past(st), slot = this._slotsData.get(`${st.id}|${this._range}`);
-    if (l.length > 1) parts.push(["pick", `<div class="pick seg" role="group" aria-label="${t.station}">${l.map((s) => `<button data-pick="${esc(s.id)}" data-key="p-${esc(s.id)}" aria-pressed="${s === st}">${esc(s.label)}</button>`).join("")}</div>`]);
-    const head = (h, sub = "") => `<div class="sechead"><div><h3>${h}</h3>${sub ? `<p class="sub">${sub}</p>` : ""}</div>${this._rangeSeg()}</div>`;
-    if (!this._hasData(p)) parts.push(["key", `<section>${head(t.key)}<p class="sub">${slot?.error ? t.histErr : slot?.loaded ? t.histNone : t.histLoad}</p></section>`]);
+    parts.push(["pick", `<div class="tools">${l.length < 2 ? "" : `<div class="pick seg" role="group" aria-label="${t.station}">${l.map((s) => `<button data-pick="${esc(s.id)}" data-key="p-${esc(s.id)}" aria-pressed="${s === st}">${esc(s.label)}</button>`).join("")}</div>`}${this._rangeSeg()}</div>`]);
+    if (!this._hasData(p)) parts.push(["key", this._section("key", () => `<p class="sub">${slot?.error ? t.histErr : slot?.loaded ? t.histNone : t.histLoad}</p>`)]);
     else {
       const f = this._figures(p), facts = [], fact = (l1, x, l2 = "") => facts.push(`<div class="fact"><span>${l1}</span><b>${x}</b><small>${l2}</small></div>`);
       if (f.hi) fact(t.high, this._f(st, "temp", f.hi.v), this._when(f.hi.t)); if (f.lo) fact(t.low, this._f(st, "temp", f.lo.v), this._when(f.lo.t)); if (f.avg != null) fact(`${t.temperature}, ${t.mean}`, this._f(st, "temp", f.avg));
       if (f.rain != null) fact(t.rain, this._f(st, "rain", f.rain)); if (f.gust) fact(t.gustMax, this._f(st, "speed", f.gust.v), this._when(f.gust.t)); if (f.solar != null) fact(t.energy, `${this._n(f.solar, 1)} kWh/m²`);
       const first = low(["temp", "press", "wind"].map((k) => p[k]?.[0]?.t).filter((x) => x != null));
-      parts.push(["key", `<section>${head(t.key)}<div class="facts">${facts.join("")}</div>${this._range > 1 && first - p.start > 2 * DAY ? `<p class="hint">${t.since(this._day(first, true))}</p>` : ""}</section>`], ["charts", this._charts(st, p)]);
+      parts.push(["key", this._section("key", () => `<div class="facts">${facts.join("")}</div>${this._range > 1 && first - p.start > 2 * DAY ? `<p class="hint">${t.since(this._day(first, true))}</p>` : ""}`)], ["charts", this._section("history", () => this._charts(st, p))]);
       if (st.e.dir && st.e.wind) parts.push(["rose", this._rose(st, p)]);
     }
     if (l.length > 1) parts.push(["compare", this._compare(l)]);
@@ -943,7 +968,7 @@ class EcowittStationCard extends Base {
     }
     const xs = [], d = new Date(a); d.setMinutes(0, 0, 0); d.setHours(0); const step = raw ? 6 : 24, skip = this._range === 30 ? 5 : 1; let i = 0;
     for (; d < b; d.setHours(d.getHours() + step)) { const q = (d - a) / (b - a); if (q > 0.03 && q < 0.96 && i++ % skip === 0) xs.push(`<span style="left:${(q * 100).toFixed(2)}%">${raw ? this._time(d) : this._range === 7 ? this._date(d, { weekday: "short" }) : this._day(d)}</span>`); }
-    return `<section><h3>${t.history}</h3><div class="legend">${legend.join("")}</div><div class="charts"><p class="read">&nbsp;</p>${plots.join("")}<div class="xs">${xs.join("")}</div></div></section>`;
+    return `<div class="legend">${legend.join("")}</div><div class="charts"><p class="read">&nbsp;</p>${plots.join("")}<div class="xs">${xs.join("")}</div></div>`;
   }
   _hover(e) {
     const box = e?.composedPath().find((x) => x.classList?.contains("charts")), plot = box?.querySelector(".area");
@@ -964,19 +989,19 @@ class EcowittStationCard extends Base {
     const rings = []; for (let x = ring; x <= max + 1e-9; x += ring) rings.push(x);
     const wedge = dirs.map((d, i) => { let from = 0; return d.map((c, k) => { if (!c) return ""; const r0 = R(from / all), r1 = R((from += c) / all), a = i * 22.5 - 8.5, z = i * 22.5 + 8.5; return `<path class="w${k}" d="M${pt(a, r0)}L${pt(a, r1)}A${r1.toFixed(1)} ${r1.toFixed(1)} 0 0 1 ${pt(z, r1)}L${pt(z, r0)}A${r0.toFixed(1)} ${r0.toFixed(1)} 0 0 0 ${pt(a, r0)}Z"/>`; }).join(""); }).join("");
     const [n, e, s, w] = t.dirs, best = sums.map((x, i) => [x, i]).filter(([x]) => x).sort((a, b) => b[0] - a[0]).slice(0, 4), u = this._unit(st, "speed"), lim = bins.slice(0, 3).map((x) => this._bare(st, "speed", x)), un = u === "Beaufort" ? "Bft" : u, keys = [`< ${lim[0]}`, `${lim[0]}–${lim[1]}`, `${lim[1]}–${lim[2]}`, `> ${lim[2]}`];
-    return `<section><h3>${t.rose}</h3><p class="sub">${t.roseSub}</p>${!angle && this._range > 1 ? `<p class="hint">${t.rose24}</p>` : ""}<div class="roseBox"><svg class="rose" viewBox="0 0 300 300" role="img" aria-label="${t.rose}">${rings.map((x) => `<circle class="ringl" cx="150" cy="150" r="${R(x).toFixed(1)}"/>`).join("")}${wedge}${rings.map((x) => `<text class="rt" x="${pt(33.75, R(x)).split(" ")[0]}" y="${pt(33.75, R(x)).split(" ")[1]}">${this._pct(x * 100)}</text>`).join("")}${[[n, 150, 14], [e, 288, 155], [s, 150, 296], [w, 12, 155]].map(([c, x, y]) => `<text class="lt" x="${x}" y="${y}">${c}</text>`).join("")}</svg>
-      <div><dl>${best.map(([x, i]) => `<div><dt>${this._compass(i * 22.5)}</dt><dd>${this._pct((x / all) * 100)}</dd></div>`).join("")}<div><dt>${t.calm}</dt><dd>${this._pct((calm / all) * 100)}</dd></div></dl><div class="legend">${keys.map((k, i) => `<span><i class="k w w${i}"></i>${k} ${un}</span>`).join("")}</div></div></div></section>`;
+    return this._section("rose", () => `<p class="sub">${t.roseSub}</p>${!angle && this._range > 1 ? `<p class="hint">${t.rose24}</p>` : ""}<div class="roseBox"><svg class="rose" viewBox="0 0 300 300" role="img" aria-label="${t.rose}">${rings.map((x) => `<circle class="ringl" cx="150" cy="150" r="${R(x).toFixed(1)}"/>`).join("")}${wedge}${rings.map((x) => `<text class="rt" x="${pt(33.75, R(x)).split(" ")[0]}" y="${pt(33.75, R(x)).split(" ")[1]}">${this._pct(x * 100)}</text>`).join("")}${[[n, 150, 14], [e, 288, 155], [s, 150, 296], [w, 12, 155]].map(([c, x, y]) => `<text class="lt" x="${x}" y="${y}">${c}</text>`).join("")}</svg>
+      <div><dl>${best.map(([x, i]) => `<div><dt>${this._compass(i * 22.5)}</dt><dd>${this._pct((x / all) * 100)}</dd></div>`).join("")}<div><dt>${t.calm}</dt><dd>${this._pct((calm / all) * 100)}</dd></div></dl><div class="legend">${keys.map((k, i) => `<span><i class="k w w${i}"></i>${k} ${un}</span>`).join("")}</div></div></div>`);
   }
 
   _table(heads, rows) { return `<div class="scroll"><table><thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
   _heads(st) { const t = this.t, u = this._unit(st, "temp"), s = this._unit(st, "speed"); return [`${t.mean}<br>${u}`, `${t.low}<br>${u}`, `${t.high}<br>${u}`, `${t.rain}<br>${this._unit(st, "rain")}`, `${t.gust}<br>${s === "Beaufort" ? "Bft" : s}`]; }
   _compare(l) {
     const t = this.t, st = l[0], rows = l.map((s) => { const p = this._past(s); if (!this._hasData(p)) return [esc(s.label), "–", "–", "–", "–", "–"]; const f = this._figures(p); return [esc(s.label), this._bare(st, "temp", f.avg), this._bare(st, "temp", f.lo?.v), this._bare(st, "temp", f.hi?.v), this._bare(st, "rain", f.rain), this._bare(st, "speed", f.gust?.v)]; });
-    return `<section><h3>${t.compare}</h3><p class="sub">${{ 1: t.d1, 7: t.d7, 30: t.d30 }[this._range]}</p>${this._table([t.station, ...this._heads(st)], rows)}</section>`;
+    return this._section("compare", () => `<p class="sub">${{ 1: t.d1, 7: t.d7, 30: t.d30 }[this._range]}</p>${this._table([t.station, ...this._heads(st)], rows)}`);
   }
   _year(st) {
     const t = this.t, p = this._past(st, 365), slot = this._slotsData.get(`${st.id}|365`);
-    if (!this._hasData(p)) return `<section><h3>${t.months}</h3><p class="sub">${slot?.error ? t.histErr : slot?.loaded ? t.histNone : t.histLoad}</p></section>`;
+    if (!this._hasData(p)) return this._section("months", () => `<p class="sub">${slot?.error ? t.histErr : slot?.loaded ? t.histNone : t.histLoad}</p>`);
     const key = (x) => this._key(x), days = (k) => p[k].map((r) => ({ ...r, key: key(r.t) })), temp = days("temp"), rain = days("rain"), month = (k) => new Map(group(p[k], (x) => key(x).slice(0, 7)).map((r) => [r.key, r])), T = month("temp"), R = month("rain"), G = month("gust");
     const cur = key(Date.now()).slice(0, 7), own = this._value(st.rain.Month); if (R.has(cur) && own > R.get(cur).change) R.set(cur, { ...R.get(cur), change: own }); // the station also counts while Home Assistant is off
     const all = [...new Set([...T.keys(), ...R.keys(), ...G.keys()])].sort().reverse(), F = (k, v) => this._f(st, k, v), B = (k, v) => this._bare(st, k, v), label = (k) => this._date(new Date(`${k}-15T12:00:00Z`), { month: "long", ...(k.slice(0, 4) === key(Date.now()).slice(0, 4) ? {} : { year: "numeric" }) });
@@ -984,7 +1009,7 @@ class EcowittStationCard extends Base {
     const rec = [[t.high, "temp", extreme(p.temp, "max")], [t.low, "temp", extreme(p.temp, "min", -1)], [t.gustMax, "speed", extreme(p.gust, "max")], [t.wettest, "rain", extreme(p.rain, "change")]].filter(([, , x]) => x && !(x.v === 0)), d = dayTypes(temp, rain, key(Date.now()));
     const cell = (a, b, c = "") => `<div><dt>${a}</dt><dd>${b}${c ? `<small>${c}</small>` : ""}</dd></div>`, first = low([...temp, ...rain].map((r) => r.t)), y = (k, sub) => cell(`${t[k]}<small>${sub}</small>`, d[k]);
     const G0 = (c) => `${this._n(fromBase(c, this._unit(st, "temp")))} ${this._unit(st, "temp")}`, recs = rec.map(([n, k, x]) => cell(n, F(k, x.v), this._day(x.t, true))).join("") + (d.dry?.n > 1 ? cell(t.dryRun, t.nDays(d.dry.n), `${this._day(d.dry.from)} – ${this._day(d.dry.to)}`) : "");
-    return `<section><h3>${t.months}</h3>${first - p.start > 3 * DAY ? `<p class="sub">${t.since(this._day(first, true))}</p>` : ""}${table}</section><div class="cols"><section><h3>${t.records}</h3><dl class="two">${recs}</dl></section><section><h3>${t.days}</h3><p class="sub">${t.daysSub}</p><dl class="two">${temp.length ? y("heat", `${t.from} ${G0(30)}`) + y("summer", `${t.from} ${G0(25)}`) + y("frost", t.atTime.replace("0 °C", G0(0))) + y("ice", t.always.replace("0 °C", G0(0))) : ""}${rain.length ? y("wet", `${t.from} ${F("rain", 1)}`) : ""}</dl></section></div>`;
+    return `${this._section("months", () => `${first - p.start > 3 * DAY ? `<p class="sub">${t.since(this._day(first, true))}</p>` : ""}${table}`)}<div class="cols">${this._section("records", () => `<dl class="two">${recs}</dl>`)}${this._section("days", () => `<p class="sub">${t.daysSub}</p><dl class="two">${temp.length ? y("heat", `${t.from} ${G0(30)}`) + y("summer", `${t.from} ${G0(25)}`) + y("frost", t.atTime.replace("0 °C", G0(0))) + y("ice", t.always.replace("0 °C", G0(0))) : ""}${rain.length ? y("wet", `${t.from} ${F("rain", 1)}`) : ""}</dl>`)}</div>`;
   }
 
   /* ---------- actions ---------- */
@@ -993,6 +1018,7 @@ class EcowittStationCard extends Base {
     if (d.view) { this._view = d.view; this._load(); this._draw(); }
     else if (d.range) { this._range = Number(d.range); this._load(); this._draw(); }
     else if (d.pick) { this._sel = d.pick; this._load(); this._draw(); }
+    else if (d.fold) this._fold(d.fold);
     else if (d.act === "notes") { this._allNotes = !this._allNotes; this._draw(); }
     else if (d.act === "back") { const id = this._sel; this._sel = null; this._draw(); focus(`s-${id}`); }
     else if (d.station) { this._sel = d.station; this._draw(); if (this.getBoundingClientRect().top < 0) this.scrollIntoView({ block: "start" }); focus("back"); }
